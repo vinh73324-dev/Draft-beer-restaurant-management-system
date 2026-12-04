@@ -73,7 +73,7 @@ URL-encode ký tự đặc biệt trong password. Baseline Alembic dành cho DB 
 - Backend tests: kích hoạt venv rồi `python -m pytest -q` trong backend. Mặc định mỗi test dùng SQLite tạm riêng. Muốn MySQL, đặt MYSQL_TEST_URL đến **database chỉ để test, tên bắt đầu pttkht_test**; fixture sẽ drop/create bảng trong DB test đó.
 - HTTP E2E: database demo mới có B13/B14/B15 trống, backend đang chạy; đặt DEMO_PASSWORD và E2E_BASE_URL, chạy `python e2e/api_workflow.py` từ root. Không chạy trên dữ liệu thật.
 
-Sau khi tách module: **34/34 MySQL, 34/34 SQLite, 8/8 frontend, TypeScript/build và HTTP E2E đã đạt**. Chi tiết tại [kiểm tra sau tách module](docs/module-validation.md). Các file kết quả baseline là minh chứng bản 1.0 trước khi tổ chức repo, được ghi rõ phạm vi.
+Sau khi tách module: **34/34 MySQL, 34/34 SQLite, 8/8 frontend, TypeScript/build và HTTP E2E đã đạt**. Chi tiết tại [kiểm tra sau tách module](docs/module-validation.md). Repo chỉ giữ báo cáo tự động mới nhất sau khi tách module; có thể chạy lại bằng các lệnh trên.
 
 ## Cách đọc mã nguồn
 
