@@ -100,6 +100,6 @@ Hợp đồng HTTP và schema giữ nguyên khi tách module. Giao dịch vẫn 
 - [Class ↔ code ↔ schema](docs/schema-mapping.md), [OpenAPI](docs/openapi.json), [DDL MySQL](docs/schema.sql).
 - [Bộ sơ đồ chỉnh được](docs/so-do/PTTKHT-FullProduct.drawio), [bản xem PDF](docs/so-do/So-do-trien-khai.pdf), [hướng dẫn sơ đồ](docs/diagram-guide.md).
 - [Phân công CV/W](docs/delivery-trace.csv), [kịch bản demo/bảo vệ](docs/demo-guide.md), [nguồn tham khảo](docs/references.md).
-- [Quy ước commit](docs/git-workflow.md), [checklist bàn giao](DELIVERY-CHECKLIST.md), [giới hạn](docs/known-limitations.md).
+- [Quy ước commit](docs/git-workflow.md), [kết quả kiểm tra](docs/module-validation.md), [giới hạn](docs/known-limitations.md).
 
 Đây là sản phẩm đồ án local, chưa tích hợp ngân hàng/hóa đơn điện tử/máy in vật lý. Lỗi API tại input hiện có một phần thông báo chung trong form. Không công bố là hệ thống production. Repo không chứa DB chạy, token, .env, dependencies hay thư mục dist; build chúng từ lockfile theo hướng dẫn.

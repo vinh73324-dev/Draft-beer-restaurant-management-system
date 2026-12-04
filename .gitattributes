@@ -1,6 +1,0 @@
-* text=auto eol=lf
-*.cmd text eol=crlf
-*.pdf binary
-*.jpg binary
-*.png binary
-*.xlsx binary
