@@ -1,0 +1,572 @@
+import { Badge } from "./components/Badge";
+import { LoginPage } from "./features/auth/LoginPage";
+import { TablesPage } from "./features/tables/TablesPage";
+import { TableDetailPage } from "./features/tables/TableDetailPage";
+import { ServingPage } from "./features/serving/ServingPage";
+import { CashierPage } from "./features/payments/CashierPage";
+import { HandoversPage } from "./features/handovers/HandoversPage";
+import { HistoryPage } from "./features/history/HistoryPage";
+import { ReportsPage } from "./features/reports/ReportsPage";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  LayoutGrid,
+  ClipboardList,
+  UtensilsCrossed,
+  ArrowRightLeft,
+  ReceiptText,
+  History,
+  BarChart3,
+  LogOut,
+  RefreshCw,
+  Check,
+  Leaf,
+} from "lucide-react";
+import { api, ApiError, money, time, Row } from "./services/api";
+import { OperationDialog } from "./components/OperationDialog";
+
+import { useCart } from "./features/menu/cart";
+import "./styles.css";
+const roleNames: Record<string, string> = {
+  WAITER: "Nhân viên phục vụ",
+  CASHIER: "Thu ngân",
+  KITCHEN: "Bếp",
+  BAR: "Quầy bia",
+};
+export default function App() {
+  const [ws, setWs] = useState<Row | null>(null),
+    [page, setPage] = useState("tables"),
+    [selected, setSelected] = useState(0),
+    [area, setArea] = useState(0),
+    [query, setQuery] = useState(""),
+    [status, setStatus] = useState(""),
+    [mine, setMine] = useState(false),
+    [tab, setTab] = useState("details");
+  const [loginError, setLoginError] = useState(""),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
+    [busy, setBusy] = useState(false),
+    [stale, setStale] = useState(false),
+    [loading, setLoading] = useState(true),
+    [dialog, setDialog] = useState<Row | null>(null),
+    [formError, setFormError] = useState(""),
+    [report, setReport] = useState<Row | null>(null);
+  const running = useRef(false),
+    generation = useRef(0),
+    requestSequence = useRef(0),
+    currentAccount = useRef<number | null>(null),
+    mutationKey = useRef<string | null>(null);
+  const s = ws?.sessions.find((x: Row) => x.id === selected),
+    u = ws?.user;
+  const reset = () => {
+    generation.current++;
+    currentAccount.current = null;
+    setWs(null);
+    setDialog(null);
+    setSelected(0);
+    setReport(null);
+    useCart.getState().clearAll();
+    setLoading(false);
+  };
+  async function load() {
+    const g = generation.current,
+      n = ++requestSequence.current;
+    try {
+      const data = await api("/workspace");
+      if (g !== generation.current || n !== requestSequence.current) return;
+      const prev = currentAccount.current;
+      currentAccount.current = data.user.id;
+      setWs(data);
+      setStale(false);
+      setError("");
+      if (prev === null)
+        setPage(
+          data.user.role_code === "WAITER"
+            ? "tables"
+            : data.user.role_code === "CASHIER"
+              ? "cashier"
+              : "station",
+        );
+    } catch (e) {
+      if (g === generation.current) {
+        setStale(true);
+        setError((e as Error).message);
+      }
+    } finally {
+      if (g === generation.current) setLoading(false);
+    }
+  }
+  useEffect(() => {
+    const expired = () => reset();
+    window.addEventListener("auth-expired", expired);
+    if (sessionStorage.getItem("hien-token")) void load();
+    else setLoading(false);
+    return () => window.removeEventListener("auth-expired", expired);
+  }, []);
+  useEffect(() => {
+    if (!ws || dialog || busy) return;
+    const id = setInterval(() => void load(), 8000);
+    return () => clearInterval(id);
+  }, [!!ws, dialog, busy]);
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(""), 6000);
+    return () => clearTimeout(id);
+  }, [notice]);
+  async function mutate(path: string, body: Row) {
+    if (running.current) return false;
+    running.current = true;
+    // Keep the same intent key when a response is lost and the user retries.
+    mutationKey.current ||= crypto.randomUUID();
+    setBusy(true);
+    setFormError("");
+    setError("");
+    try {
+      await api(path, body, mutationKey.current || undefined);
+      setDialog(null);
+      mutationKey.current = null;
+      await load();
+      setNotice("Đã lưu. Thông tin vừa được cập nhật.");
+      return true;
+    } catch (e) {
+      const err = e as ApiError;
+      setFormError(err.message);
+      setError(err.message);
+      if (err.status >= 400 && err.status < 500 && err.status !== 409)
+        mutationKey.current = null;
+      if (err.status === 409) {
+        setDialog(null);
+        mutationKey.current = null;
+        await load();
+        setError(err.message + " Hãy mở lại thao tác với dữ liệu mới.");
+      }
+      return false;
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  }
+  function open(kind: string, data: Row = {}) {
+    mutationKey.current = crypto.randomUUID();
+    setFormError("");
+    setDialog({ kind, ...data });
+  }
+  async function login(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    setLoginError("");
+    try {
+      const f = new FormData(e.currentTarget);
+      const r = await api("/auth/login", {
+        username: f.get("username"),
+        password: f.get("password"),
+      });
+      sessionStorage.setItem("hien-token", r.access_token);
+      generation.current++;
+      await load();
+    } catch (err) {
+      sessionStorage.removeItem("hien-token");
+      setLoginError((err as Error).message);
+    } finally {
+      setBusy(false);
+      running.current = false;
+    }
+  }
+  if (loading)
+    return <main className="boot">Đang tải không gian làm việc…</main>;
+  if (!ws)
+    return <LoginPage busy={busy} login={login} loginError={loginError} />;
+  const mySessions = ws.sessions.filter((x: Row) => x.assigned_to === u.id),
+    tables = ws.tables.filter(
+      (t: Row) =>
+        (!area || t.area_id === area) &&
+        (!status || t.status === status) &&
+        t.code.toLowerCase().includes(query.toLowerCase()) &&
+        (!mine ||
+          mySessions.some((x: Row) =>
+            x.tables.some((a: Row) => a.id === t.id),
+          )),
+    );
+  const waiter = u.role_code === "WAITER",
+    station = ["KITCHEN", "BAR"].includes(u.role_code),
+    owned = s?.assigned_to === u.id;
+  const nav: any[] = waiter
+    ? [
+        ["tables", "Sơ đồ bàn", LayoutGrid],
+        ["serving", "Theo dõi món", UtensilsCrossed],
+        ["handovers", "Bàn giao ca", ArrowRightLeft],
+        ["reports", "Báo cáo ca", BarChart3],
+        ["history", "Lịch sử", History],
+      ]
+    : station
+      ? [
+          ["station", "Phiếu cần chuẩn bị", ClipboardList],
+          ["history", "Lịch sử", History],
+        ]
+      : [
+          ["cashier", "Yêu cầu thanh toán", ReceiptText],
+          ["reports", "Báo cáo", BarChart3],
+          ["history", "Lịch sử", History],
+        ];
+  const pick = (x: Row) => {
+    setSelected(x.id);
+    setTab("details");
+  };
+  const sectionHeader = (title: string, desc: string) => (
+    <div className="section-head">
+      <div>
+        <span className="eyebrow">{roleNames[u.role_code]}</span>
+        <h1 tabIndex={-1}>{title}</h1>
+        <p>{desc}</p>
+      </div>
+    </div>
+  );
+  const itemRow = (i: Row, session: Row) => (
+    <div className="item-row" key={i.id}>
+      <div>
+        <strong>{i.name}</strong>
+        <small>
+          {i.qty} {i.unit} · {i.station === "BAR" ? "Quầy bia" : "Bếp"} · Lượt #
+          {i.order_id}
+        </small>
+        {i.note && <p className="note">{i.note}</p>}
+        {i.pending_qty !== null && (
+          <p className="warning">
+            Chờ duyệt điều chỉnh:{" "}
+            {i.pending_qty === 0 ? "hủy món" : i.pending_qty + " " + i.unit} ·{" "}
+            {i.pending_reason}
+          </p>
+        )}
+      </div>
+      <div className="item-right">
+        <Badge status={i.status} />
+        <strong>{money(Number(i.unit_price) * i.qty)}</strong>
+        <div className="actions">
+          {waiter && session.assigned_to === u.id && i.status === "READY" && (
+            <button
+              disabled={busy || stale || i.pending_qty !== null}
+              onClick={() => open("serve", { item: i, session })}
+            >
+              Đã giao đủ
+            </button>
+          )}
+          {waiter &&
+            session.assigned_to === u.id &&
+            !["SERVED", "CANCELLED"].includes(i.status) && (
+              <button
+                disabled={
+                  busy ||
+                  stale ||
+                  i.pending_qty !== null ||
+                  ["PENDING", "CONFIRMED"].includes(session.payment?.status)
+                }
+                onClick={() => open("change", { item: i, session })}
+              >
+                Điều chỉnh
+              </button>
+            )}
+          {station && i.station === u.role_code && (
+            <>
+              {i.pending_qty !== null ? (
+                <>
+                  <button
+                    onClick={() =>
+                      open("prepare", {
+                        item: i,
+                        session,
+                        to: "APPROVE_CHANGE",
+                      })
+                    }
+                  >
+                    Duyệt thay đổi
+                  </button>
+                  <button
+                    onClick={() =>
+                      open("prepare", { item: i, session, to: "REJECT_CHANGE" })
+                    }
+                  >
+                    Giữ nguyên
+                  </button>
+                </>
+              ) : (
+                <>
+                  {["SENT", "PREPARING"].includes(i.status) && (
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        open("prepare", {
+                          item: i,
+                          session,
+                          to: i.status === "SENT" ? "PREPARING" : "READY",
+                        })
+                      }
+                    >
+                      {i.status === "SENT" ? "Bắt đầu làm" : "Món đã sẵn sàng"}
+                    </button>
+                  )}
+                  {["SENT", "PREPARING"].includes(i.status) && (
+                    <button
+                      onClick={() =>
+                        open("prepare", { item: i, session, to: "UNAVAILABLE" })
+                      }
+                    >
+                      Báo hết món
+                    </button>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="brand">
+          <Leaf size={26} />
+          <strong>
+            hiên bia<span>PHỤC VỤ BÀN</span>
+          </strong>
+        </div>
+        <span className="nav-caption">KHÔNG GIAN LÀM VIỆC</span>
+        <nav>
+          {nav.map(([id, label, Icon]: any) => (
+            <button
+              key={id}
+              className={page === id ? "active" : ""}
+              onClick={() => {
+                setPage(id);
+                setStatus("");
+                setSelected(0);
+              }}
+            >
+              <Icon size={19} />
+              {label}
+            </button>
+          ))}
+        </nav>
+        {waiter && (
+          <div className="shift-card">
+            <span className={"dot " + (ws.shift ? "green" : "")} />
+            <strong>{ws.shift ? "Đang trong ca" : "Chưa nhận ca"}</strong>
+            <p>
+              {ws.shift
+                ? ws.areas.find((a: Row) => a.id === ws.shift.area_id)?.name
+                : "Nhận khu vực trước khi phục vụ."}
+            </p>
+            <button
+              disabled={stale}
+              onClick={() =>
+                ws.shift
+                  ? (setPage("handovers"), setSelected(0))
+                  : open("shift")
+              }
+            >
+              {ws.shift ? "Xem bàn giao" : "Nhận ca"}
+            </button>
+          </div>
+        )}
+        <div className="account">
+          <span className="avatar">{u.name.slice(0, 1)}</span>
+          <div>
+            <strong>{u.name}</strong>
+            <small>{roleNames[u.role_code]}</small>
+          </div>
+          <button
+            className="icon"
+            aria-label="Đăng xuất"
+            disabled={busy}
+            onClick={async () => {
+              await api("/auth/logout", {}).catch(() => {});
+              sessionStorage.removeItem("hien-token");
+              reset();
+            }}
+          >
+            <LogOut size={18} />
+          </button>
+        </div>
+      </aside>
+      <div className="workspace">
+        <header>
+          <div>
+            <span>Không gian nhân viên</span>
+            <b> / {nav.find((n: any) => n[0] === page)?.[1]}</b>
+          </div>
+          <div className="header-right">
+            <small>Cập nhật {time(ws.as_of)}</small>
+            {waiter && !ws.shift && (
+              <button disabled={stale} onClick={() => open("shift")}>
+                Nhận ca
+              </button>
+            )}
+            <button
+              className="icon"
+              aria-label="Tải lại"
+              onClick={() => void load()}
+              disabled={busy}
+            >
+              <RefreshCw size={18} />
+            </button>
+            <button
+              className="icon mobile-only"
+              aria-label="Đăng xuất"
+              onClick={async () => {
+                await api("/auth/logout", {}).catch(() => {});
+                sessionStorage.removeItem("hien-token");
+                reset();
+              }}
+            >
+              <LogOut size={18} />
+            </button>
+          </div>
+        </header>
+        <main>
+          {error && (
+            <div role="alert" className="error banner">
+              {error}
+              {stale && " Đang giữ dữ liệu cũ; thao tác tạm khóa."}
+              <button onClick={() => void load()}>Tải lại</button>
+            </div>
+          )}
+          {page === "tables" && !s && (
+            <TablesPage
+              ws={ws}
+              area={area}
+              setArea={setArea}
+              query={query}
+              setQuery={setQuery}
+              status={status}
+              setStatus={setStatus}
+              mine={mine}
+              setMine={setMine}
+              tables={tables}
+              pick={pick}
+              open={open}
+              sectionHeader={sectionHeader}
+            />
+          )}
+          {page === "tables" && s && (
+            <TableDetailPage
+              owned={owned}
+              ws={ws}
+              s={s}
+              status={status}
+              tables={tables}
+              open={open}
+              busy={busy}
+              stale={stale}
+              itemRow={itemRow}
+              tab={tab}
+              setTab={setTab}
+              mutate={mutate}
+              setSelected={setSelected}
+            />
+          )}
+          {(page === "serving" || page === "station") && (
+            <ServingPage
+              waiter={waiter}
+              station={station}
+              ws={ws}
+              u={u}
+              status={status}
+              setStatus={setStatus}
+              tables={tables}
+              pick={pick}
+              sectionHeader={sectionHeader}
+              itemRow={itemRow}
+              setPage={setPage}
+            />
+          )}
+          {page === "cashier" && (
+            <CashierPage
+              ws={ws}
+              status={status}
+              tables={tables}
+              open={open}
+              busy={busy}
+              stale={stale}
+              sectionHeader={sectionHeader}
+            />
+          )}
+          {page === "handovers" && (
+            <HandoversPage
+              ws={ws}
+              u={u}
+              status={status}
+              tables={tables}
+              open={open}
+              busy={busy}
+              stale={stale}
+              sectionHeader={sectionHeader}
+              mySessions={mySessions}
+            />
+          )}
+          {page === "history" && (
+            <HistoryPage ws={ws} sectionHeader={sectionHeader} />
+          )}
+          {page === "reports" && (
+            <ReportsPage
+              ws={ws}
+              status={status}
+              tables={tables}
+              sectionHeader={sectionHeader}
+              report={report}
+              setReport={setReport}
+              setError={setError}
+            />
+          )}
+        </main>
+        <footer>
+          Hiên Bia · Phân hệ phục vụ bàn{" "}
+          <span>Đồ án PTTKHT · Dữ liệu seed minh họa</span>
+        </footer>
+      </div>
+      <nav className="mobile-nav">
+        {nav.map(([id, label, Icon]: any) => (
+          <button
+            key={id}
+            className={page === id ? "active" : ""}
+            onClick={() => {
+              setPage(id);
+              setStatus("");
+              setSelected(0);
+            }}
+          >
+            <Icon size={19} />
+            <small>{label}</small>
+          </button>
+        ))}
+      </nav>
+      {notice && (
+        <div role="status" className="toast">
+          <Check size={18} />
+          {notice}
+          <button
+            className="icon"
+            aria-label="Đóng thông báo"
+            onClick={() => setNotice("")}
+          >
+            ×
+          </button>
+        </div>
+      )}
+      {dialog && (
+        <OperationDialog
+          dialog={dialog}
+          ws={ws}
+          u={u}
+          mySessions={mySessions}
+          busy={busy}
+          stale={stale}
+          formError={formError}
+          setDialog={setDialog}
+          mutationKey={mutationKey}
+          mutate={mutate}
+        />
+      )}
+    </div>
+  );
+}
