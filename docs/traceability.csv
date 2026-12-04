@@ -1,0 +1,25 @@
+﻿Use Case,Nghiệp vụ,Module theo phân công,API sau /api/v1,Entity,Bằng chứng/kiểm tra
+UC01,NV01,Cả nhóm/Tuyến,"auth/login,me,logout","User,Token",test_login_logout_missing_and_locked
+UC02,NV01,Tuyến,shifts/receive,"Shift,Assignment",test_open_requires_shift_and_area
+UC03,NV02,Tuyến,workspace,"DiningTable,Occupancy",test_area/status qua UI
+UC04,NV02,Tuyến,tables/id/open,"TableSession,SessionTable",test_concurrent_open_and_idempotency
+UC05,NV02,Tuyến,sessions/id/transfer,"SessionTable,Occupancy",test_transfer_preserves_orders_and_link_history
+UC06,NV02,Tuyến,sessions/id/merge,"CustomerOrder,ServiceTask",test_merge_preserves_origin_and_group_transfer_capacity
+UC07,NV03,Vinh,GET workspace → menu,"MenuItem,MenuCategory",test_unavailable_and_wrong_owner
+UC08,NV04,Vinh,sessions/id/orders,"CustomerOrder,OrderItem",test_order_price_snapshot_and_extra_round
+UC09,NV05,Vinh,orders/id/send,"CustomerOrder,OrderItem",test_send_idempotent_no_duplicate
+UC10,NV06,Vinh/QAnh,"items/id/prepare,change","MenuItem,ServiceTask,ItemChange",test_unavailable_station_disables_menu_and_creates_incident
+UC11,"NV05,NV12",QAnh,GET workspace → sessions.items,OrderItem,test_station_and_waiter_permissions
+UC12,NV07,QAnh,items/id/serve,"OrderItem,ActionLog",test_cannot_delete_served
+UC13,NV09,Vinh,sessions/id/orders,CustomerOrder,test_order_price_snapshot_and_extra_round
+UC14,NV10,Vinh,"items/id/change,prepare","ItemChange,OrderItem",test_change_preparing_requires_station_approval
+UC15,NV11,QAnh,"sessions/id/tasks,tasks/id/resolve",ServiceTask,test_task_resolution_and_care_history
+UC16,NV13,QAnh,GET workspace → sessions.total,OrderItem,test_payment_wrong_amount_and_bill_revision
+UC17,NV13,QAnh,sessions/id/payment-request,PaymentRequest,test_pending_locks_order_and_can_cancel
+UC18,NV14,QAnh,payments/id/review,PaymentRequest,test_payment_roles_reject_retry_confirm_close_clean
+UC19,NV14,QAnh,GET workspace → sessions.payment,PaymentRequest,test_payment_roles_reject_retry_confirm_close_clean
+UC20,NV15,Tuyến,sessions/id/close,TableSession,test_cannot_close_before_cashier
+UC21,NV16,Tuyến,GET workspace → tables,DiningTable,UI: lọc chờ dọn
+UC22,NV16,Tuyến,tables/id/clean,DiningTable,test_clean_requires_shift_and_cashier_cannot_open
+UC23,NV17,Tuyến,"POST handovers; handovers/id/accept,cancel","Handover,Shift",test_handover_two_steps_and_permission
+UC24,NV08,Tuyến/QAnh,"sessions/id/tasks,tasks/id/resolve",ServiceTask(kind=SUPPORT),test_task_resolution_and_care_history

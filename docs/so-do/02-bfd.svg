@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2680" height="1180" viewBox="0 0 2680 1180">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"/></marker><marker id="generalization" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 z" fill="white" stroke="black"/></marker></defs>
+<rect width="2680" height="1180" fill="white"/>
+<text x="40" y="49" text-anchor="start" font-family="Arial,sans-serif" font-size="28" fill="#000000" font-weight="700">Phân rã chức năng toàn sản phẩm</text>
+<text x="40" y="82" text-anchor="start" font-family="Arial,sans-serif" font-size="17" fill="#000000" font-weight="400">Ba cấp; tên động từ; mã truy vết ở tài liệu riêng</text>
+<polyline points="1350,240 1350,290 180,290 180,350" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="180,450 180,480 40,480 40,577 60,577" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="180,450 180,480 40,480 40,717 60,717" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="180,450 180,480 40,480 40,857 60,857" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1350,240 1350,290 510,290 510,350" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="510,450 510,480 370,480 370,577 390,577" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="510,450 510,480 370,480 370,717 390,717" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="510,450 510,480 370,480 370,857 390,857" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="510,450 510,480 370,480 370,997 390,997" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1350,240 1350,290 840,290 840,350" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="840,450 840,480 700,480 700,577 720,577" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="840,450 840,480 700,480 700,717 720,717" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="840,450 840,480 700,480 700,857 720,857" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="840,450 840,480 700,480 700,997 720,997" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1350,240 1350,290 1170,290 1170,350" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1170,450 1170,480 1030,480 1030,577 1050,577" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1170,450 1170,480 1030,480 1030,717 1050,717" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1170,450 1170,480 1030,480 1030,857 1050,857" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1350,240 1350,290 1500,290 1500,350" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1500,450 1500,480 1360,480 1360,577 1380,577" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1500,450 1500,480 1360,480 1360,717 1380,717" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1500,450 1500,480 1360,480 1360,857 1380,857" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1500,450 1500,480 1360,480 1360,997 1380,997" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1350,240 1350,290 1830,290 1830,350" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1830,450 1830,480 1690,480 1690,577 1710,577" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1830,450 1830,480 1690,480 1690,717 1710,717" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1830,450 1830,480 1690,480 1690,857 1710,857" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1350,240 1350,290 2160,290 2160,350" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="2160,450 2160,480 2020,480 2020,577 2040,577" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="2160,450 2160,480 2020,480 2020,717 2040,717" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="2160,450 2160,480 2020,480 2020,857 2040,857" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="1350,240 1350,290 2490,290 2490,350" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="2490,450 2490,480 2350,480 2350,577 2370,577" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="2490,450 2490,480 2350,480 2350,717 2370,717" fill="none" stroke="#000000" stroke-width="1.7"/>
+<polyline points="2490,450 2490,480 2350,480 2350,857 2370,857" fill="none" stroke="#000000" stroke-width="1.7"/>
+<rect x="850" y="150" width="1000" height="90" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1350.0" y="204.8" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" fill="#000000" font-weight="700">Quản lý phục vụ bàn nhà hàng bia hơi</text>
+<rect x="30" y="350" width="300" height="100" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="180.0" y="408.05" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#000000" font-weight="700">Quản lý tài khoản và ca</text>
+<rect x="30" y="530" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="180.0" y="584.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Đăng nhập</text>
+<rect x="30" y="670" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="180.0" y="724.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Nhận ca / khu vực</text>
+<rect x="30" y="810" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="180.0" y="864.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Bàn giao và kết thúc ca</text>
+<rect x="360" y="350" width="300" height="100" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="510.0" y="408.05" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#000000" font-weight="700">Quản lý bàn</text>
+<rect x="360" y="530" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="510.0" y="584.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Xem trạng thái</text>
+<rect x="360" y="670" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="510.0" y="724.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Mở phiên</text>
+<rect x="360" y="810" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="510.0" y="864.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Chuyển bàn</text>
+<rect x="360" y="950" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="510.0" y="1004.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Gộp phiên</text>
+<rect x="690" y="350" width="300" height="100" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="840.0" y="393.1" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#000000" font-weight="700">Quản lý thực đơn và gọi</text>
+<text x="840.0" y="423.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#000000" font-weight="700">món</text>
+<rect x="690" y="530" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="840.0" y="584.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Tra cứu thực đơn</text>
+<rect x="690" y="670" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="840.0" y="724.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Lập / gọi thêm phiếu</text>
+<rect x="690" y="810" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="840.0" y="864.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Gửi bếp / quầy</text>
+<rect x="690" y="950" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="840.0" y="1004.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Điều chỉnh / hủy</text>
+<rect x="1020" y="350" width="300" height="100" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1170.0" y="393.1" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#000000" font-weight="700">Theo dõi và phục vụ</text>
+<text x="1170.0" y="423.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#000000" font-weight="700">món</text>
+<rect x="1020" y="530" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1170.0" y="584.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Theo dõi tiến độ</text>
+<rect x="1020" y="670" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1170.0" y="724.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Nhận và giao đủ món</text>
+<rect x="1020" y="810" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1170.0" y="864.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Ghi yêu cầu chăm sóc</text>
+<rect x="1350" y="350" width="300" height="100" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1500.0" y="408.05" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#000000" font-weight="700">Xử lý thanh toán</text>
+<rect x="1350" y="530" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1500.0" y="584.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Xem tạm tính</text>
+<rect x="1350" y="670" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1500.0" y="724.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Gửi / hủy yêu cầu</text>
+<rect x="1350" y="810" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1500.0" y="864.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Xác nhận / từ chối</text>
+<rect x="1350" y="950" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1500.0" y="1004.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Theo dõi kết quả</text>
+<rect x="1680" y="350" width="300" height="100" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1830.0" y="408.05" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#000000" font-weight="700">Kết thúc phục vụ</text>
+<rect x="1680" y="530" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1830.0" y="584.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Kết thúc phiên</text>
+<rect x="1680" y="670" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1830.0" y="724.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Xem bàn chờ dọn</text>
+<rect x="1680" y="810" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1830.0" y="864.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Xác nhận đã dọn</text>
+<rect x="2010" y="350" width="300" height="100" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="2160.0" y="408.05" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#000000" font-weight="700">Xử lý sự cố</text>
+<rect x="2010" y="530" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="2160.0" y="584.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Ghi nhận / phân loại</text>
+<rect x="2010" y="670" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="2160.0" y="724.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Phối hợp xử lý</text>
+<rect x="2010" y="810" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="2160.0" y="864.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Lưu kết quả / lịch sử</text>
+<rect x="2340" y="350" width="300" height="100" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="2490.0" y="408.05" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#000000" font-weight="700">Lập báo cáo ca</text>
+<rect x="2340" y="530" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="2490.0" y="571.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Thống kê bàn / phiên /</text>
+<text x="2490.0" y="598.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">khách</text>
+<rect x="2340" y="670" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="2490.0" y="724.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Tổng hợp yêu cầu</text>
+<rect x="2340" y="810" width="300" height="95" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="2490.0" y="864.85" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#000000" font-weight="700">Xuất CSV chi tiết</text>
+</svg>

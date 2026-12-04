@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1560" viewBox="0 0 1900 1560">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"/></marker><marker id="generalization" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 z" fill="white" stroke="black"/></marker></defs>
+<rect width="1900" height="1560" fill="white"/>
+<text x="40" y="49" text-anchor="start" font-family="Arial,sans-serif" font-size="28" fill="#000000" font-weight="700">Schema thực tế - nhóm 5</text>
+<text x="40" y="82" text-anchor="start" font-family="Arial,sans-serif" font-size="17" fill="#000000" font-weight="400">PK/FK ghi rõ; bảng ngoài trang được tham chiếu bằng tên. Xem schema.sql để có DDL đầy đủ.</text>
+<rect x="70" y="150" width="850" height="620" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="495.0" y="389.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">session_tables</text>
+<text x="495.0" y="415.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700"></text>
+<text x="495.0" y="441.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">PK id: INTEGER</text>
+<text x="495.0" y="467.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">table_id: INTEGER -&gt; dining_tables.id</text>
+<text x="495.0" y="493.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">session_id: INTEGER -&gt; table_sessions.id</text>
+<text x="495.0" y="519.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">linked_at: DATETIME</text>
+<text x="495.0" y="545.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">released_at: DATETIME [null]</text>
+<rect x="1000" y="150" width="850" height="620" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1425.0" y="285.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">order_items</text>
+<text x="1425.0" y="311.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700"></text>
+<text x="1425.0" y="337.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">PK id: INTEGER</text>
+<text x="1425.0" y="363.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">order_id: INTEGER -&gt; customer_orders.id</text>
+<text x="1425.0" y="389.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">menu_item_id: INTEGER -&gt; menu_items.id</text>
+<text x="1425.0" y="415.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">name: VARCHAR(120)</text>
+<text x="1425.0" y="441.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">unit: VARCHAR(20)</text>
+<text x="1425.0" y="467.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">station: VARCHAR(20)</text>
+<text x="1425.0" y="493.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">qty: INTEGER</text>
+<text x="1425.0" y="519.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">unit_price: NUMERIC(12, 0)</text>
+<text x="1425.0" y="545.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">note: VARCHAR(500)</text>
+<text x="1425.0" y="571.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">status: VARCHAR(24)</text>
+<text x="1425.0" y="597.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">updated_at: DATETIME</text>
+<text x="1425.0" y="623.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">pending_qty: INTEGER [null]</text>
+<text x="1425.0" y="649.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">pending_reason: VARCHAR(500)</text>
+<rect x="70" y="850" width="850" height="620" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="495.0" y="1089.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">item_changes</text>
+<text x="495.0" y="1115.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700"></text>
+<text x="495.0" y="1141.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">PK id: INTEGER</text>
+<text x="495.0" y="1167.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">item_id: INTEGER -&gt; order_items.id</text>
+<text x="495.0" y="1193.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">actor_id: INTEGER -&gt; users.id</text>
+<text x="495.0" y="1219.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">detail: TEXT</text>
+<text x="495.0" y="1245.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">created_at: DATETIME</text>
+<rect x="1000" y="850" width="850" height="620" rx="3" fill="#ffffff" stroke="#000000"/>
+<text x="1425.0" y="998.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">service_tasks</text>
+<text x="1425.0" y="1024.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700"></text>
+<text x="1425.0" y="1050.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">PK id: INTEGER</text>
+<text x="1425.0" y="1076.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">session_id: INTEGER -&gt; table_sessions.id</text>
+<text x="1425.0" y="1102.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">item_id: INTEGER -&gt; order_items.id [null]</text>
+<text x="1425.0" y="1128.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">kind: VARCHAR(24)</text>
+<text x="1425.0" y="1154.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">description: VARCHAR(500)</text>
+<text x="1425.0" y="1180.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">affected_qty: INTEGER</text>
+<text x="1425.0" y="1206.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">status: VARCHAR(20)</text>
+<text x="1425.0" y="1232.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">resolution: VARCHAR(500)</text>
+<text x="1425.0" y="1258.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">created_by: INTEGER -&gt; users.id</text>
+<text x="1425.0" y="1284.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">resolved_by: INTEGER -&gt; users.id [null]</text>
+<text x="1425.0" y="1310.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">created_at: DATETIME</text>
+<text x="1425.0" y="1336.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#000000" font-weight="700">resolved_at: DATETIME [null]</text>
+</svg>

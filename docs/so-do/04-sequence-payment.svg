@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2440" height="1620" viewBox="0 0 2440 1620"><rect width="100%" height="100%" fill="white"/>
+<rect x="42" y="18" width="546.0146484375" height="35" fill="white"/>
+<text x="45" y="48" text-anchor="start" font-family="Arial,sans-serif" font-size="30" font-weight="700">Thu ngân đối soát yêu cầu thanh toán</text>
+<rect x="42" y="66" width="416.2734375" height="25" fill="white"/>
+<text x="45" y="86" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="400">Nhân viên thao tác trên màn hình quản lý bàn.</text>
+<circle cx="130" cy="144" r="13" fill="white" stroke="black" stroke-width="1.8"/>
+<line x1="130" y1="157" x2="130" y2="198" stroke="black" stroke-width="1.7"/>
+<line x1="106" y1="173" x2="154" y2="173" stroke="black" stroke-width="1.7"/>
+<line x1="130" y1="198" x2="106" y2="226" stroke="black" stroke-width="1.7"/>
+<line x1="130" y1="198" x2="154" y2="226" stroke="black" stroke-width="1.7"/>
+<rect x="79.71923828125" y="236" width="100.5615234375" height="26" fill="white"/>
+<text x="130" y="257" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="400">Nhân viên</text>
+<rect x="84.384765625" y="261" width="91.23046875" height="26" fill="white"/>
+<text x="130" y="282" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="400">chạy bàn</text>
+<line x1="130" y1="300" x2="130" y2="1520" stroke="black" stroke-width="1.7" stroke-dasharray="7 5"/>
+<circle cx="490" cy="165" r="32" fill="white" stroke="black" stroke-width="1.8"/>
+<line x1="426" y1="142" x2="426" y2="188" stroke="black" stroke-width="1.7"/>
+<line x1="426" y1="165" x2="458" y2="165" stroke="black" stroke-width="1.7"/>
+<line x1="426" y1="142" x2="426" y2="188" stroke="black" stroke-width="1.7"/>
+<line x1="426" y1="165" x2="458" y2="165" stroke="black" stroke-width="1.7"/>
+<rect x="413.49658203125" y="212" width="153.0068359375" height="28" fill="white"/>
+<text x="490" y="235" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400">:PaymentView</text>
+<rect x="487.0" y="252" width="6.0" height="23" fill="white"/>
+<text x="490" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="400"></text>
+<line x1="490" y1="300" x2="490" y2="1520" stroke="black" stroke-width="1.7" stroke-dasharray="7 5"/>
+<circle cx="880" cy="165" r="32" fill="white" stroke="black" stroke-width="1.8"/>
+<path d="M 896,138 Q 877,123 861,139 M 861,139 l 14,-1 M 861,139 l 4,-12" fill="none" stroke="black" stroke-width="1.8"/>
+<line x1="896" y1="138" x2="861" y2="139" stroke="black" stroke-width="1.7"/>
+<line x1="861" y1="139" x2="875" y2="138" stroke="black" stroke-width="1.7"/>
+<line x1="861" y1="139" x2="865" y2="127" stroke="black" stroke-width="1.7"/>
+<rect x="790.076171875" y="212" width="179.84765625" height="28" fill="white"/>
+<text x="880" y="235" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400">:PaymentService</text>
+<rect x="877.0" y="252" width="6.0" height="23" fill="white"/>
+<text x="880" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="400"></text>
+<line x1="880" y1="300" x2="880" y2="1520" stroke="black" stroke-width="1.7" stroke-dasharray="7 5"/>
+<circle cx="1230" cy="165" r="32" fill="white" stroke="black" stroke-width="1.8"/>
+<line x1="1192" y1="199" x2="1268" y2="199" stroke="black" stroke-width="1.7"/>
+<line x1="1192" y1="199" x2="1268" y2="199" stroke="black" stroke-width="1.7"/>
+<rect x="1154.12548828125" y="212" width="151.7490234375" height="28" fill="white"/>
+<text x="1230" y="235" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400">:TableSession</text>
+<rect x="1166.5576171875" y="252" width="126.88476562500001" height="23" fill="white"/>
+<text x="1230" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="400">phiên đang mở</text>
+<line x1="1230" y1="300" x2="1230" y2="1520" stroke="black" stroke-width="1.7" stroke-dasharray="7 5"/>
+<circle cx="1580" cy="165" r="32" fill="white" stroke="black" stroke-width="1.8"/>
+<line x1="1542" y1="199" x2="1618" y2="199" stroke="black" stroke-width="1.7"/>
+<line x1="1542" y1="199" x2="1618" y2="199" stroke="black" stroke-width="1.7"/>
+<rect x="1485.589599609375" y="212" width="188.82080078125" height="28" fill="white"/>
+<text x="1580" y="235" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400">:PaymentRequest</text>
+<rect x="1501.97216796875" y="252" width="156.05566406250003" height="23" fill="white"/>
+<text x="1580" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="400">yêu cầu PENDING</text>
+<line x1="1580" y1="300" x2="1580" y2="1520" stroke="black" stroke-width="1.7" stroke-dasharray="7 5"/>
+<circle cx="1930" cy="165" r="32" fill="white" stroke="black" stroke-width="1.8"/>
+<line x1="1892" y1="199" x2="1968" y2="199" stroke="black" stroke-width="1.7"/>
+<line x1="1892" y1="199" x2="1968" y2="199" stroke="black" stroke-width="1.7"/>
+<rect x="1872.043701171875" y="212" width="115.91259765625" height="28" fill="white"/>
+<text x="1930" y="235" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="400">:OrderItem</text>
+<rect x="1879.556640625" y="252" width="100.88671875000001" height="23" fill="white"/>
+<text x="1930" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="400">các lượt gọi</text>
+<line x1="1930" y1="300" x2="1930" y2="1520" stroke="black" stroke-width="1.7" stroke-dasharray="7 5"/>
+<rect x="483" y="320" width="14" height="1170" fill="white" stroke="black" stroke-width="1.5"/>
+<rect x="873" y="320" width="14" height="1170" fill="white" stroke="black" stroke-width="1.5"/>
+<line x1="137" y1="320" x2="483" y2="320" stroke="black" stroke-width="1.7"/>
+<polygon points="483,320 471,315 471,325" fill="black"/>
+<rect x="169.67578125" y="287" width="280.6484375" height="25" fill="white"/>
+<text x="310.0" y="307" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400">Đối chiếu và xác nhận / từ chối</text>
+<line x1="497" y1="410" x2="873" y2="410" stroke="black" stroke-width="1.7"/>
+<polygon points="873,410 861,405 861,415" fill="black"/>
+<rect x="494.7001953125" y="377" width="380.599609375" height="25" fill="white"/>
+<text x="685.0" y="397" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400">review_payment(id, amount, revision, key)</text>
+<line x1="887" y1="500" x2="1223" y2="500" stroke="black" stroke-width="1.7"/>
+<polygon points="1223,500 1211,495 1211,505" fill="black"/>
+<rect x="941.9658203125" y="467" width="226.068359375" height="25" fill="white"/>
+<text x="1055.0" y="487" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400">Kiểm ACTIVE và version</text>
+<line x1="887" y1="600" x2="1573" y2="600" stroke="black" stroke-width="1.7"/>
+<polygon points="1573,600 1561,595 1561,605" fill="black"/>
+<rect x="1087.5126953125" y="567" width="284.974609375" height="25" fill="white"/>
+<text x="1230.0" y="587" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400">Kiểm PENDING và bill_revision</text>
+<line x1="887" y1="700" x2="1923" y2="700" stroke="black" stroke-width="1.7"/>
+<polygon points="1923,700 1911,695 1911,705" fill="black"/>
+<rect x="1237.4443359375" y="667" width="335.111328125" height="25" fill="white"/>
+<text x="1405.0" y="687" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400">Tính lại tổng và kiểm món chưa xong</text>
+<line x1="1923" y1="790" x2="887" y2="790" stroke="black" stroke-width="1.7" stroke-dasharray="7 5"/>
+<line x1="887" y1="790" x2="899" y2="785" stroke="black" stroke-width="1.7"/>
+<line x1="887" y1="790" x2="899" y2="795" stroke="black" stroke-width="1.7"/>
+<rect x="1232.029296875" y="757" width="345.94140625" height="25" fill="white"/>
+<text x="1405.0" y="777" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400">Tổng tiền Decimal / công việc còn chờ</text>
+<line x1="887" y1="940" x2="1573" y2="940" stroke="black" stroke-width="1.7"/>
+<polygon points="1573,940 1561,935 1561,945" fill="black"/>
+<rect x="996.296875" y="907" width="467.40625" height="25" fill="white"/>
+<text x="1230.0" y="927" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400">CONFIRMED hoặc REJECTED + người / giờ / lý do</text>
+<line x1="887" y1="1060" x2="1223" y2="1060" stroke="black" stroke-width="1.7"/>
+<polygon points="1223,1060 1211,1055 1211,1065" fill="black"/>
+<rect x="896.8681640625" y="1027" width="316.263671875" height="25" fill="white"/>
+<text x="1055.0" y="1047" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400">Tăng version; không tự đóng phiên</text>
+<line x1="873" y1="1210" x2="497" y2="1210" stroke="black" stroke-width="1.7" stroke-dasharray="7 5"/>
+<line x1="497" y1="1210" x2="509" y2="1205" stroke="black" stroke-width="1.7"/>
+<line x1="497" y1="1210" x2="509" y2="1215" stroke="black" stroke-width="1.7"/>
+<rect x="539.1435546875" y="1177" width="291.712890625" height="25" fill="white"/>
+<text x="685.0" y="1197" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400">Commit hoặc từ chối và rollback</text>
+<line x1="483" y1="1340" x2="137" y2="1340" stroke="black" stroke-width="1.7" stroke-dasharray="7 5"/>
+<line x1="137" y1="1340" x2="149" y2="1335" stroke="black" stroke-width="1.7"/>
+<line x1="137" y1="1340" x2="149" y2="1345" stroke="black" stroke-width="1.7"/>
+<rect x="187.458984375" y="1307" width="245.08203125" height="25" fill="white"/>
+<text x="310.0" y="1327" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="400">Hiển thị kết quả chính thức</text>
+<rect x="1110" y="1400" width="1180" height="90" fill="white" stroke="black" stroke-width="1.5"/>
+<rect x="1121" y="1408" width="992.6015625" height="25" fill="white"/>
+<text x="1124" y="1428" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="400">Chỉ CASHIER được review. Chưa khớp revision / amount thì không confirm. Kết thúc và dọn là các bước riêng.</text>
+<rect x="42" y="1550" width="772.66015625" height="25" fill="white"/>
+<text x="45" y="1570" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="400">Tên lớp theo Class Diagram; TableManagementView là lớp giao diện đề xuất bổ sung.</text>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "health": {
+    "status": "ok",
+    "database": "sqlite",
+    "mode": "FULL_PRODUCT"
+  },
+  "frontend": true,
+  "database_url_included": false
+}
