@@ -1,0 +1,92 @@
+"""Endpoint module Báo cáo ca."""
+
+from datetime import datetime
+from app.domain.rules import ensure
+from decimal import Decimal
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from app.domain.models import (
+    Area,
+    Assignment,
+    DiningTable,
+    PaymentRequest,
+    ServiceTask,
+    SessionTable,
+    TableSession,
+    now,
+)
+from app.infrastructure import repositories as repo
+from app.application import services as svc
+from app.infrastructure.db import transaction
+from app.infrastructure.security import current_user
+
+router = APIRouter(tags=["Báo cáo ca"])
+
+
+@router.get("/api/v1/reports/shift")
+def report(
+    start: str | None = None,
+    end: str | None = None,
+    area_id: int | None = None,
+    u=Depends(current_user),
+):
+    svc.role(u, "WAITER", "CASHIER")
+    try:
+        a = (
+            datetime.fromisoformat(start)
+            if start
+            else now().replace(hour=0, minute=0, second=0, microsecond=0)
+        )
+        b = datetime.fromisoformat(end) if end else now()
+        ensure(
+            a.tzinfo is None and b.tzinfo is None and a <= b,
+            "Khoảng thời gian không hợp lệ.",
+            422,
+        )
+    except ValueError:
+        raise HTTPException(422, "Ngày cần theo ISO UTC không timezone.")
+    with transaction() as db:
+        aids = (
+            list(
+                db.scalars(select(Assignment.area_id).where(Assignment.user_id == u.id))
+            )
+            if u.role_code == "WAITER"
+            else [x.id for x in repo.rows(db, Area)]
+        )
+        if area_id is not None:
+            ensure(area_id in aids, "Không có quyền khu vực.", 403)
+            aids = [area_id]
+        tids = {x.id for x in repo.rows(db, DiningTable) if x.area_id in aids}
+        linked = {
+            x.session_id for x in repo.rows(db, SessionTable) if x.table_id in tids
+        }
+        ss = [
+            s
+            for s in repo.rows(db, TableSession)
+            if s.id in linked and a <= s.opened_at <= b and s.status != "MERGED"
+        ]
+        ids = {s.id for s in ss}
+        tasks = [x for x in repo.rows(db, ServiceTask) if x.session_id in ids]
+        ts = [x for x in repo.rows(db, DiningTable) if x.id in tids]
+        payments = [
+            p
+            for p in repo.rows(db, PaymentRequest)
+            if p.session_id in ids and p.status == "CONFIRMED"
+        ]
+        return {
+            "start": a.isoformat() + "Z",
+            "end": b.isoformat() + "Z",
+            "session_count": len(ss),
+            "guest_count": sum(s.guest_count for s in ss),
+            "open_tasks": sum(t.status == "OPEN" for t in tasks),
+            "confirmed_amount": str(sum((p.amount for p in payments), Decimal(0))),
+            "table_status": {
+                s: sum(t.status == s for t in ts)
+                for s in ["EMPTY", "IN_SERVICE", "AWAITING_PAYMENT", "CLEANING"]
+            },
+            "sessions": [
+                {"id": s.id, "guest_count": s.guest_count, "status": s.status}
+                for s in ss
+            ],
+            "definition": "Phiên không MERGED mở trong khoảng UTC, từng phiên tính một lần; trạng thái bàn là hiện tại. Tiền xác nhận của các phiên trong tập này, không phải doanh thu kế toán theo ngày thu.",
+        }
