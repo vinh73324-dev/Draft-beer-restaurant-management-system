@@ -26,12 +26,12 @@ cd frontend
 npx --yes pnpm@11.25.0 install --frozen-lockfile
 npx --yes pnpm@11.25.0 build
 cd ..
-python run_demo.py
+python scripts/run_demo.py
 ```
 
 Lần đầu cần Internet để cài thư viện. Bộ chạy tạo virtualenv, cài dependencies, migrate và tạo dữ liệu mẫu. Nhập mật khẩu ít nhất 10 ký tự khi được hỏi.
 
-Mở **http://127.0.0.1:5173**. Giữ terminal mở; nhấn **Ctrl+C** để dừng. Trên Windows, có thể mở `START-DEMO.cmd` sau khi build frontend.
+Mở **http://127.0.0.1:5173**. Giữ terminal mở; nhấn **Ctrl+C** để dừng.
 
 | Tài khoản mẫu | Vai trò |
 |---|---|
@@ -45,7 +45,7 @@ Mật khẩu là giá trị đã nhập khi tạo dữ liệu mẫu. Chạy lạ
 Nếu cổng đang được dùng:
 
 ```powershell
-python run_demo.py --api-port 8010 --web-port 5178
+python scripts/run_demo.py --api-port 8010 --web-port 5178
 ```
 
 ## Cấu hình MySQL
@@ -54,7 +54,7 @@ Tạo database mới với charset `utf8mb4` và tài khoản có quyền trên 
 
 ```powershell
 $env:DATABASE_URL='mysql+pymysql://USER:PASSWORD@127.0.0.1:3306/restaurant?charset=utf8mb4'
-python run_demo.py
+python scripts/run_demo.py
 ```
 
 URL-encode các ký tự đặc biệt trong mật khẩu. Migration ban đầu dành cho database mới. Không commit `.env` hoặc dữ liệu database.
@@ -120,7 +120,7 @@ frontend/
   src/services/                 # HTTP client
   tests/                        # Kiểm thử frontend
 e2e/                            # Kiểm thử xuyên API
-run_demo.py                     # Bộ chạy local
+scripts/run_demo.py             # Bộ chạy local
 ```
 
 Thanh toán hiện được thu ngân xác nhận thủ công; chưa tích hợp ngân hàng, hóa đơn điện tử hoặc máy in vật lý.

@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, getpass, hashlib, json, os, socket, subprocess, sys, time, urllib.request, webbrowser
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
