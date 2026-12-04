@@ -26,10 +26,6 @@ __pycache__/
 *.py[cod]
 *.tsbuildinfo
 *.zip
-MANIFEST.sha256
 
-# Tài liệu gốc của nhóm xem trên Drive/bản bàn giao, chỉ giữ hướng dẫn
-docs/sources/*
-!docs/sources/README.md
 .DS_Store
 Thumbs.db

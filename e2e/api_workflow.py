@@ -143,7 +143,8 @@ def run():
         "health": c.get("/health").json(),
         "report": report,
     }
-    out = Path(__file__).resolve().parents[1] / "docs/e2e-http-result.json"
+    out = Path(__file__).resolve().parents[1] / ".local/e2e-http-result.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     c.close()
 
