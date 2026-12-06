@@ -1,6 +1,6 @@
 """Endpoint module Báo cáo ca."""
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from app.domain.rules import ensure
 from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException
@@ -22,6 +22,18 @@ from app.infrastructure.security import current_user
 
 router = APIRouter(tags=["Báo cáo ca"])
 
+VIETNAM = timezone(timedelta(hours=7))
+
+
+def report_time(value):
+    parsed = datetime.fromisoformat(value)
+    # Existing clients send naive UTC; new clients may send an explicit offset.
+    return (
+        parsed.astimezone(timezone.utc).replace(tzinfo=None)
+        if parsed.tzinfo is not None
+        else parsed
+    )
+
 
 @router.get("/api/v1/reports/shift")
 def report(
@@ -32,19 +44,25 @@ def report(
 ):
     svc.role(u, "WAITER", "CASHIER")
     try:
-        a = (
-            datetime.fromisoformat(start)
-            if start
-            else now().replace(hour=0, minute=0, second=0, microsecond=0)
+        current = now()
+        local_midnight = (
+            current.replace(tzinfo=timezone.utc)
+            .astimezone(VIETNAM)
+            .replace(hour=0, minute=0, second=0, microsecond=0)
         )
-        b = datetime.fromisoformat(end) if end else now()
+        a = (
+            report_time(start)
+            if start
+            else local_midnight.astimezone(timezone.utc).replace(tzinfo=None)
+        )
+        b = report_time(end) if end else current
         ensure(
-            a.tzinfo is None and b.tzinfo is None and a <= b,
+            a <= b,
             "Khoảng thời gian không hợp lệ.",
             422,
         )
-    except ValueError:
-        raise HTTPException(422, "Ngày cần theo ISO UTC không timezone.")
+    except (ValueError, OverflowError):
+        raise HTTPException(422, "Thời điểm cần là ngày giờ ISO hợp lệ.")
     with transaction() as db:
         aids = (
             list(
@@ -85,7 +103,20 @@ def report(
                 for s in ["EMPTY", "IN_SERVICE", "AWAITING_PAYMENT", "CLEANING"]
             },
             "sessions": [
-                {"id": s.id, "guest_count": s.guest_count, "status": s.status}
+                {
+                    "id": s.id,
+                    "guest_count": s.guest_count,
+                    "status": s.status,
+                    "opened_at": s.opened_at.isoformat() + "Z",
+                    "tables": [t.code for t in repo.tables(db, s.id)],
+                    "total": str(svc.total(db, s.id)),
+                    "confirmed_amount": str(
+                        sum(
+                            (p.amount for p in payments if p.session_id == s.id),
+                            Decimal(0),
+                        )
+                    ),
+                }
                 for s in ss
             ],
             "definition": "Phiên không MERGED mở trong khoảng UTC, từng phiên tính một lần; trạng thái bàn là hiện tại. Tiền xác nhận của các phiên trong tập này, không phải doanh thu kế toán theo ngày thu.",
