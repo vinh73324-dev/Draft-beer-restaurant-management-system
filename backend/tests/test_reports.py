@@ -34,3 +34,21 @@ def test_report_rejects_invalid_and_reversed_ranges(client):
     f = Flow(client)
     assert f.get("/reports/shift?start=not-a-date").status_code == 422
     assert f.get("/reports/shift?start=2026-12-05&end=2026-12-04").status_code == 422
+
+
+def test_closed_session_retains_table_and_confirmed_amount_in_report(client):
+    f = Flow(client)
+    sid = f.full()
+    f.pay(sid)
+    payment = f.s(sid)["payment"]
+    f.post(
+        f"/payments/{payment['id']}/review",
+        {**f.version(sid), "approve": True, "amount": payment["amount"], "method": "CASH"},
+        "thungan",
+    )
+    f.post(f"/sessions/{sid}/close", {**f.version(sid), "guests_left": True})
+    report = f.get("/reports/shift").json()
+    row = next(row for row in report["sessions"] if row["id"] == sid)
+    assert row["tables"] == ["B01"]
+    assert row["confirmed_amount"] == payment["amount"]
+    assert row["status"] == "CLOSED"

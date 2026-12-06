@@ -108,7 +108,15 @@ def report(
                     "guest_count": s.guest_count,
                     "status": s.status,
                     "opened_at": s.opened_at.isoformat() + "Z",
-                    "tables": [t.code for t in repo.tables(db, s.id)],
+                    "tables": list(
+                        db.scalars(
+                            select(DiningTable.code)
+                            .join(SessionTable)
+                            .where(SessionTable.session_id == s.id)
+                            .distinct()
+                            .order_by(DiningTable.code)
+                        )
+                    ),
                     "total": str(svc.total(db, s.id)),
                     "confirmed_amount": str(
                         sum(
