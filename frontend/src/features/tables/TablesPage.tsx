@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction, ReactNode } from "react";
 import { labels, type Row } from "../../services/api";
-import { Clock, Users, Search } from "lucide-react";
+import { Clock, Users, Search, UtensilsCrossed } from "lucide-react";
+import { elapsedMinutes, sessionWork } from "../../services/workspace";
 
 type Props = {
   ws: Row;
@@ -33,6 +34,12 @@ export function TablesPage({
   open,
   sectionHeader,
 }: Props) {
+  const clearFilters = () => {
+    setArea(0);
+    setStatus("");
+    setQuery("");
+    setMine(false);
+  };
   return (
     <>
       {sectionHeader(
@@ -44,6 +51,7 @@ export function TablesPage({
           <button
             key={st}
             className={status === st ? "chosen" : ""}
+            aria-pressed={status === st}
             onClick={() => setStatus(status === st ? "" : st)}
           >
             <span>
@@ -63,6 +71,7 @@ export function TablesPage({
           <div className="tabs">
             <button
               className={!area ? "active" : ""}
+              aria-pressed={!area}
               onClick={() => setArea(0)}
             >
               Tất cả
@@ -70,6 +79,7 @@ export function TablesPage({
             {ws.areas.map((a: Row) => (
               <button
                 className={area === a.id ? "active" : ""}
+                aria-pressed={area === a.id}
                 key={a.id}
                 onClick={() => setArea(a.id)}
               >
@@ -96,6 +106,7 @@ export function TablesPage({
           </h2>
           <button
             className={mine ? "selected-filter" : ""}
+            aria-pressed={mine}
             onClick={() => setMine(!mine)}
           >
             <Users size={16} /> Bàn của tôi
@@ -106,6 +117,7 @@ export function TablesPage({
             const session = ws.sessions.find((x: Row) =>
               x.tables.some((a: Row) => a.id === t.id),
             );
+            const work = session ? sessionWork(session) : null;
             return (
               <button
                 className={"table-card " + t.status}
@@ -124,7 +136,8 @@ export function TablesPage({
                   {labels[t.status]}
                 </span>
                 <strong>{t.code}</strong>
-                <span>
+                <span className="table-capacity">
+                  <Users size={14} aria-hidden="true" />
                   {session
                     ? session.guest_count + " khách"
                     : t.capacity + " chỗ"}
@@ -135,14 +148,41 @@ export function TablesPage({
                         ?.name
                     : ws.areas.find((a: Row) => a.id === t.area_id)?.name}
                 </small>
+                {session && (
+                  <span className="table-elapsed">
+                    <Clock size={14} />
+                    {elapsedMinutes(session.opened_at, ws.as_of)} phút tại bàn
+                  </span>
+                )}
+                {work && (work.ready > 0 || work.tasks > 0) && (
+                  <span className="table-work">
+                    <UtensilsCrossed size={14} />
+                    {work.ready > 0
+                      ? `${work.ready} món sẵn sàng`
+                      : `${work.tasks} việc cần xử lý`}
+                    {work.ready > 0 && work.tasks > 0
+                      ? ` · ${work.tasks} việc`
+                      : ""}
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
         {!tables.length && (
-          <p className="empty">
-            Không có bàn khớp bộ lọc. Thử chọn khu vực hoặc trạng thái khác.
-          </p>
+          <div className="empty">
+            <h3>Không có bàn khớp bộ lọc</h3>
+            <p>Thử khu vực khác hoặc xóa bộ lọc hiện tại.</p>
+            <button onClick={clearFilters}>Xóa bộ lọc</button>
+          </div>
+        )}
+        {(!!area || !!status || !!query || mine) && tables.length > 0 && (
+          <div className="filter-result">
+            <span>
+              Đang hiển thị {tables.length} / {ws.tables.length} bàn
+            </span>
+            <button onClick={clearFilters}>Xóa bộ lọc</button>
+          </div>
         )}
         <p className="muted floor-foot">
           <Clock size={14} /> Tự làm mới mỗi 8 giây khi không mở hộp thoại.

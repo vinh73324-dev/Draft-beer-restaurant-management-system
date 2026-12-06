@@ -124,3 +124,38 @@ test("non JSON proxy failure has a readable message", async () => {
     (e) => e.status === 502 && e.message.includes("chưa sẵn sàng"),
   );
 });
+
+test("cart quantity respects the API limit when an item is tapped repeatedly", () => {
+  const { useCart } = moduleAt("features/menu/cart.ts");
+  for (let i = 0; i < 110; i++) useCart.getState().add("1:1", { id: 1 });
+  assert.equal(useCart.getState().drafts["1:1"][0].qty, 100);
+});
+
+test("Vietnamese search handles uppercase accents, spaces and the letter đ", () => {
+  const { normalizeSearch } = moduleAt("services/workspace.ts");
+  assert.equal(normalizeSearch("  ĐẬU phụ "), "dau phu");
+});
+
+test("table work excludes drafts and completed lines but retains unavailable items", () => {
+  const { sessionWork } = moduleAt("services/workspace.ts");
+  const result = sessionWork({
+    items: ["DRAFT", "SENT", "READY", "SERVED", "CANCELLED", "UNAVAILABLE"].map(
+      (status) => ({ status }),
+    ),
+    tasks: [{ status: "OPEN" }, { status: "RESOLVED" }],
+  });
+  assert.equal(result.ready, 1);
+  assert.equal(result.pending, 3);
+  assert.equal(result.tasks, 1);
+});
+
+test("CSV escapes separators and neutralizes spreadsheet formulas", () => {
+  const { csvCell, elapsedMinutes } = moduleAt("services/workspace.ts");
+  assert.equal(csvCell('B01, "hiên"'), '"B01, ""hiên"""');
+  assert.equal(csvCell("=1+1"), '"\'=1+1"');
+  assert.equal(
+    elapsedMinutes("2026-12-05T01:00:00Z", "2026-12-05T01:15:00Z"),
+    15,
+  );
+  assert.equal(elapsedMinutes("invalid", "invalid"), 0);
+});

@@ -19,12 +19,13 @@ import {
   LogOut,
   RefreshCw,
   Check,
-  Leaf,
+  Beer,
 } from "lucide-react";
 import { api, ApiError, money, time, Row } from "./services/api";
 import { OperationDialog } from "./components/OperationDialog";
 
 import { useCart } from "./features/menu/cart";
+import { normalizeSearch } from "./services/workspace";
 import "./styles.css";
 const roleNames: Record<string, string> = {
   WAITER: "Nhân viên phục vụ",
@@ -47,6 +48,7 @@ export default function App() {
     [busy, setBusy] = useState(false),
     [stale, setStale] = useState(false),
     [loading, setLoading] = useState(true),
+    [refreshing, setRefreshing] = useState(false),
     [dialog, setDialog] = useState<Row | null>(null),
     [formError, setFormError] = useState(""),
     [report, setReport] = useState<Row | null>(null);
@@ -64,12 +66,21 @@ export default function App() {
     setDialog(null);
     setSelected(0);
     setReport(null);
+    setError("");
+    setNotice("");
+    setFormError("");
+    setStale(false);
+    setStatus("");
+    setQuery("");
+    setArea(0);
+    setMine(false);
     useCart.getState().clearAll();
     setLoading(false);
   };
   async function load() {
     const g = generation.current,
       n = ++requestSequence.current;
+    setRefreshing(true);
     try {
       const data = await api("/workspace");
       if (g !== generation.current || n !== requestSequence.current) return;
@@ -87,12 +98,15 @@ export default function App() {
               : "station",
         );
     } catch (e) {
-      if (g === generation.current) {
+      if (g === generation.current && n === requestSequence.current) {
         setStale(true);
         setError((e as Error).message);
       }
     } finally {
-      if (g === generation.current) setLoading(false);
+      if (g === generation.current && n === requestSequence.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }
   useEffect(() => {
@@ -112,6 +126,9 @@ export default function App() {
     const id = setTimeout(() => setNotice(""), 6000);
     return () => clearTimeout(id);
   }, [notice]);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [page, selected]);
   async function mutate(path: string, body: Row) {
     if (running.current) return false;
     running.current = true;
@@ -182,7 +199,7 @@ export default function App() {
       (t: Row) =>
         (!area || t.area_id === area) &&
         (!status || t.status === status) &&
-        t.code.toLowerCase().includes(query.toLowerCase()) &&
+        normalizeSearch(t.code).includes(normalizeSearch(query)) &&
         (!mine ||
           mySessions.some((x: Row) =>
             x.tables.some((a: Row) => a.id === t.id),
@@ -326,7 +343,7 @@ export default function App() {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <Leaf size={26} />
+          <Beer size={26} />
           <strong>
             hiên bia<span>PHỤC VỤ BÀN</span>
           </strong>
@@ -337,6 +354,7 @@ export default function App() {
             <button
               key={id}
               className={page === id ? "active" : ""}
+              aria-current={page === id ? "page" : undefined}
               onClick={() => {
                 setPage(id);
                 setStatus("");
@@ -396,7 +414,9 @@ export default function App() {
             <b> / {nav.find((n: any) => n[0] === page)?.[1]}</b>
           </div>
           <div className="header-right">
-            <small>Cập nhật {time(ws.as_of)}</small>
+            <small role="status">
+              {refreshing ? "Đang cập nhật…" : `Cập nhật ${time(ws.as_of)}`}
+            </small>
             {waiter && !ws.shift && (
               <button disabled={stale} onClick={() => open("shift")}>
                 Nhận ca
@@ -406,9 +426,9 @@ export default function App() {
               className="icon"
               aria-label="Tải lại"
               onClick={() => void load()}
-              disabled={busy}
+              disabled={busy || refreshing}
             >
-              <RefreshCw size={18} />
+              <RefreshCw size={18} className={refreshing ? "spinning" : ""} />
             </button>
             <button
               className="icon mobile-only"
@@ -423,7 +443,7 @@ export default function App() {
             </button>
           </div>
         </header>
-        <main>
+        <main id="main-content">
           {error && (
             <div role="alert" className="error banner">
               {error}
@@ -520,8 +540,8 @@ export default function App() {
           )}
         </main>
         <footer>
-          Hiên Bia · Phân hệ phục vụ bàn{" "}
-          <span>Đồ án PTTKHT · Dữ liệu seed minh họa</span>
+          Hiên Bia · Quản lý nhà hàng{" "}
+          <span>Bàn · Gọi món · Phục vụ · Thu ngân</span>
         </footer>
       </div>
       <nav className="mobile-nav">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { money, Row } from "../../services/api";
 import { useCart } from "./cart";
+import { normalizeSearch } from "../../services/workspace";
 export function Menu({
   ws,
   s,
@@ -14,20 +15,16 @@ export function Menu({
 }) {
   const [query, setQuery] = useState(""),
     [cat, setCat] = useState(0),
-    [show, setShow] = useState(false);
+    [show, setShow] = useState(false),
+    [availableOnly, setAvailableOnly] = useState(false);
   const store = useCart(),
     key = ws.user.id + ":" + s.id,
     lines = store.drafts[key] || [];
-  const normalize = (v: string) =>
-    v
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/g, "d")
-      .toLowerCase();
   const menu = ws.menu.filter(
     (m: Row) =>
       (!cat || m.category_id === cat) &&
-      normalize(m.name).includes(normalize(query)),
+      (!availableOnly || m.available) &&
+      normalizeSearch(m.name).includes(normalizeSearch(query)),
   );
   const locked =
     ["PENDING", "CONFIRMED"].includes(s.payment?.status) ||
@@ -66,6 +63,16 @@ export function Menu({
             </button>
           ))}
         </div>
+        <div className="menu-toolbar">
+          <span>{menu.length} món phù hợp</span>
+          <button
+            aria-pressed={availableOnly}
+            className={availableOnly ? "selected-filter" : ""}
+            onClick={() => setAvailableOnly(!availableOnly)}
+          >
+            Chỉ món còn phục vụ
+          </button>
+        </div>
         <div className="menu-grid">
           {menu.map((m: Row) => (
             <button
@@ -92,7 +99,7 @@ export function Menu({
       </section>
       <aside className="cart panel">
         <button className="mobile-only" onClick={() => setShow(false)}>
-          ← Về thực đơn
+          Về thực đơn
         </button>
         <h2>Phiếu gọi món</h2>
         <p className="muted">Xác nhận lại với khách trước khi lưu.</p>

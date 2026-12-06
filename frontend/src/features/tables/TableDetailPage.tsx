@@ -37,7 +37,7 @@ export function TableDetailPage({
   return (
     <>
       <button className="back" onClick={() => setSelected(0)}>
-        ← Về sơ đồ bàn
+        Về sơ đồ bàn
       </button>
       <div className="session-heading">
         <div>
@@ -192,7 +192,7 @@ export function TableDetailPage({
               {s.tasks.filter((t: Row) => t.status === "OPEN").length} yêu
               cầu/sự cố cần xử lý
             </p>
-            <button onClick={() => setTab("payment")}>Xem tạm tính →</button>
+            <button onClick={() => setTab("payment")}>Xem tạm tính</button>
           </aside>
         </div>
       )}

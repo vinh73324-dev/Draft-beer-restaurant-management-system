@@ -21,7 +21,9 @@ export const useCart = create<Store>()(
               ...s.drafts,
               [key]: old
                 ? lines.map((x) =>
-                    x.id === item.id ? { ...x, qty: x.qty + 1 } : x,
+                    x.id === item.id
+                      ? { ...x, qty: Math.min(100, x.qty + 1) }
+                      : x,
                   )
                 : [...lines, { ...item, qty: 1, note: "" }],
             },

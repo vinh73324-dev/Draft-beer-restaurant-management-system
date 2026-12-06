@@ -26,12 +26,32 @@ export function HandoversPage({
   sectionHeader,
   mySessions,
 }: Props) {
+  const incoming = ws.handovers.filter(
+    (h: Row) => h.to_user === u.id && h.status === "PENDING",
+  );
+  const outgoing = ws.handovers.filter(
+    (h: Row) => h.from_user === u.id && h.status === "PENDING",
+  );
   return (
     <>
       {sectionHeader(
         "Bàn giao ca",
         "Người nhận kiểm tra công việc và xác nhận trước khi chuyển trách nhiệm.",
       )}
+      <div className="operational-summary">
+        <div>
+          <span>Phiên đang phụ trách</span>
+          <strong>{mySessions.length}</strong>
+        </div>
+        <div>
+          <span>Bàn giao cần tiếp nhận</span>
+          <strong>{incoming.length}</strong>
+        </div>
+        <div>
+          <span>Đang chờ người nhận</span>
+          <strong>{outgoing.length}</strong>
+        </div>
+      </div>
       <section className="panel">
         <div className="section-head">
           <div>
@@ -40,7 +60,7 @@ export function HandoversPage({
           </div>
           <button
             className="primary"
-            disabled={!ws.shift || busy || stale}
+            disabled={!ws.shift || busy || stale || outgoing.length > 0}
             onClick={() => open("handover")}
           >
             Tạo bàn giao
@@ -66,11 +86,27 @@ export function HandoversPage({
             {x.note && <small>{x.note}</small>}
           </div>
         ))}
+        {!mySessions.length && (
+          <p className="note">
+            Bạn chưa có phiên phục vụ đang mở. Có thể bàn giao để kết thúc ca
+            sau khi kiểm tra công việc.
+          </p>
+        )}
+        {outgoing.length > 0 && (
+          <p className="note">
+            Đã có bàn giao chờ xác nhận. Nếu công việc thay đổi, hãy hủy phiếu
+            cũ và tạo lại trước khi người nhận tiếp nhận.
+          </p>
+        )}
       </section>
       <h2 className="space-top">Phiếu bàn giao</h2>
       {ws.handovers
         .slice()
-        .reverse()
+        .sort(
+          (a: Row, b: Row) =>
+            Number(b.status === "PENDING") - Number(a.status === "PENDING") ||
+            b.id - a.id,
+        )
         .map((h: Row) => (
           <section className="panel handover-card" key={h.id}>
             <div className="line-between">
@@ -80,6 +116,11 @@ export function HandoversPage({
               </h3>
               <Badge status={h.status} />
             </div>
+            <p className="handover-direction">
+              {h.to_user === u.id
+                ? "Bạn là người tiếp nhận"
+                : "Bạn là người bàn giao"}
+            </p>
             <p>{h.note}</p>
             <small>{time(h.created_at)}</small>
             {JSON.parse(h.snapshot).map((x: Row) => (
@@ -135,6 +176,11 @@ export function HandoversPage({
             )}
           </section>
         ))}
+      {!ws.handovers.length && (
+        <p className="empty panel">
+          Chưa có phiếu bàn giao. Phiếu gửi và nhận của bạn sẽ hiển thị tại đây.
+        </p>
+      )}
     </>
   );
 }
