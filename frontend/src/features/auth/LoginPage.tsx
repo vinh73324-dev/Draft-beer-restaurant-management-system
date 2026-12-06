@@ -1,6 +1,6 @@
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
-import { Leaf } from "lucide-react";
+import { Beer, Eye, EyeOff, ShieldCheck } from "lucide-react";
 
 type Props = {
   busy: boolean;
@@ -9,17 +9,18 @@ type Props = {
 };
 
 export function LoginPage({ busy, login, loginError }: Props) {
+  const [visible, setVisible] = useState(false);
   return (
     <div className="login-page">
       <section className="login-intro">
         <div className="brand">
-          <Leaf size={28} />
+          <Beer size={28} />
           <strong>
             hiên bia<span>PHỤC VỤ BÀN</span>
           </strong>
         </div>
         <div>
-          <span className="eyebrow">NHỊP PHỤC VỤ, LIỀN MẠCH</span>
+          <span className="eyebrow">KHÔNG GIAN VẬN HÀNH NHÀ HÀNG</span>
           <h1>
             Mỗi bàn khách.
             <br />
@@ -27,7 +28,11 @@ export function LoginPage({ busy, login, loginError }: Props) {
           </h1>
           <p>Bàn, món và công việc trong ca được nối lại ở cùng một nơi.</p>
         </div>
-        <small>Đồ án PTTKHT · Tuyến / Vinh / QAnh</small>
+        <div className="login-flow">
+          <span>Bàn & khách</span>
+          <span>Gọi & giao món</span>
+          <span>Thu ngân & bàn giao</span>
+        </div>
       </section>
       <main className="login-form">
         <span className="eyebrow">CHÀO BẠN TRỞ LẠI</span>
@@ -46,12 +51,22 @@ export function LoginPage({ busy, login, loginError }: Props) {
             </label>
             <label>
               Mật khẩu
-              <input
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-              />
+              <div className="password-field">
+                <input
+                  name="password"
+                  type={visible ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  aria-pressed={visible}
+                  onClick={() => setVisible(!visible)}
+                >
+                  {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </label>
             {loginError && (
               <p role="alert" className="error">
@@ -59,12 +74,13 @@ export function LoginPage({ busy, login, loginError }: Props) {
               </p>
             )}
             <button className="primary full">
-              {busy ? "Đang đăng nhập…" : "Vào không gian làm việc →"}
+              {busy ? "Đang đăng nhập…" : "Đăng nhập"}
             </button>
           </fieldset>
         </form>
         <small className="muted">
-          Dữ liệu khởi tạo là dữ liệu minh họa của đồ án.
+          <ShieldCheck size={16} /> Dùng tài khoản được cấp theo vai trò của
+          bạn.
         </small>
       </main>
     </div>

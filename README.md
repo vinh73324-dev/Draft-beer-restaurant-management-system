@@ -11,6 +11,8 @@
 - Tạm tính, đối soát thanh toán và bàn giao ca hai bước.
 - Xem báo cáo ca, xuất CSV và tra cứu lịch sử thao tác.
 
+Sơ đồ bàn hiển thị thời gian phục vụ và công việc cần xử lý. Thu ngân có bộ lọc hàng chờ; lịch sử hỗ trợ tìm kiếm theo người và nội dung. Báo cáo nhận thời gian địa phương từ trình duyệt và chuyển sang UTC để truy vấn; API mặc định lấy từ đầu ngày Việt Nam. Trạng thái bàn trong báo cáo là hiện tại, còn tiền xác nhận tính theo các phiên mở trong khoảng đã chọn.
+
 ## Yêu cầu
 
 - Python 3.12 trở lên.
