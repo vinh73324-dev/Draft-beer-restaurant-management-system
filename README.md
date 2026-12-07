@@ -13,6 +13,8 @@
 
 Sơ đồ bàn hiển thị thời gian phục vụ và công việc cần xử lý. Thu ngân có bộ lọc hàng chờ; lịch sử hỗ trợ tìm kiếm theo người và nội dung. Báo cáo nhận thời gian địa phương từ trình duyệt và chuyển sang UTC để truy vấn; API mặc định lấy từ đầu ngày Việt Nam. Trạng thái bàn trong báo cáo là hiện tại, còn tiền xác nhận tính theo các phiên mở trong khoảng đã chọn.
 
+Bếp/quầy cập nhật “Bắt đầu làm” và “Món đã sẵn sàng” ngay trên dòng món. Với bàn chờ dọn, bấm “Xác nhận đã dọn xong” khi bàn đã thực sự sẵn sàng. Các thao tác hủy món, gộp bàn, bàn giao và thu tiền vẫn có bước kiểm tra. Bộ lọc bàn và món được giữ riêng khi chuyển màn hình. Nếu máy chủ không phản hồi trong 20 giây, ứng dụng báo lỗi và không tự gửi lại thao tác; hãy kiểm tra trạng thái trước khi thử lại.
+
 ## Yêu cầu
 
 - Python 3.12 trở lên.

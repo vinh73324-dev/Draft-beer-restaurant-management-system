@@ -17,6 +17,9 @@ type Props = {
   pick: (session: Row) => void;
   open: (kind: string, data?: Row) => void;
   sectionHeader: (title: string, description: string) => ReactNode;
+  busy: boolean;
+  stale: boolean;
+  clean: (table: Row) => void;
 };
 
 export function TablesPage({
@@ -33,7 +36,14 @@ export function TablesPage({
   pick,
   open,
   sectionHeader,
+  busy,
+  stale,
+  clean,
 }: Props) {
+  const sessionsByTable = new Map<number, Row>();
+  for (const session of ws.sessions) {
+    for (const table of session.tables) sessionsByTable.set(table.id, session);
+  }
   const clearFilters = () => {
     setArea(0);
     setStatus("");
@@ -114,21 +124,25 @@ export function TablesPage({
         </div>
         <div className="table-grid">
           {tables.map((t: Row) => {
-            const session = ws.sessions.find((x: Row) =>
-              x.tables.some((a: Row) => a.id === t.id),
-            );
+            const session = sessionsByTable.get(t.id);
             const work = session ? sessionWork(session) : null;
             return (
               <button
                 className={"table-card " + t.status}
                 key={t.id}
-                aria-label={t.code + ", " + labels[t.status]}
+                aria-label={
+                  t.code +
+                  ", " +
+                  labels[t.status] +
+                  (t.status === "CLEANING" ? ", xác nhận đã dọn xong" : "")
+                }
+                disabled={!session && (busy || stale)}
                 onClick={() =>
                   session
                     ? pick(session)
-                    : open(t.status === "EMPTY" ? "open" : "clean", {
-                        table: t,
-                      })
+                    : t.status === "CLEANING"
+                      ? clean(t)
+                      : open("open", { table: t })
                 }
               >
                 <span className="table-status">
@@ -148,6 +162,9 @@ export function TablesPage({
                         ?.name
                     : ws.areas.find((a: Row) => a.id === t.area_id)?.name}
                 </small>
+                {t.status === "CLEANING" && (
+                  <span className="table-work">Xác nhận đã dọn xong</span>
+                )}
                 {session && (
                   <span className="table-elapsed">
                     <Clock size={14} />
@@ -185,7 +202,7 @@ export function TablesPage({
           </div>
         )}
         <p className="muted floor-foot">
-          <Clock size={14} /> Tự làm mới mỗi 8 giây khi không mở hộp thoại.
+          <Clock size={14} /> Dữ liệu tự cập nhật khi bạn đang sử dụng.
         </p>
       </section>
     </>

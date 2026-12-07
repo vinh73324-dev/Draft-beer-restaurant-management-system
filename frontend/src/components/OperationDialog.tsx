@@ -61,10 +61,6 @@ export function OperationDialog({
                 note: f.get("note"),
               };
               break;
-            case "clean":
-              path = "/tables/" + d.table.id + "/clean";
-              body = { expected_version: d.table.version };
-              break;
             case "transfer": {
               const t = ws.tables.find(
                 (x: Row) => x.id === Number(f.get("target")),
@@ -202,12 +198,6 @@ export function OperationDialog({
                 />
               </label>
             </>
-          )}
-          {dialog.kind === "clean" && (
-            <p>
-              Đã vệ sinh và chuẩn bị đủ vật dụng cho {dialog.table.code}. Bàn sẽ
-              trở lại trạng thái trống.
-            </p>
           )}
           {dialog.kind === "transfer" && (
             <label>
@@ -516,7 +506,6 @@ export function OperationDialog({
 const titles: Record<string, string> = {
   shift: "Nhận ca làm việc",
   open: "Đón khách & mở bàn",
-  clean: "Xác nhận bàn đã sẵn sàng",
   transfer: "Chuyển bàn",
   merge: "Gộp hai phiên phục vụ",
   send: "Gửi phiếu gọi món",
@@ -548,7 +537,6 @@ const submitLabels: Record<string, string> = {
   accept: "Tiếp nhận toàn bộ",
   payment: "Gửi thu ngân",
   close: "Kết thúc & chờ dọn",
-  clean: "Đã dọn xong",
   task: "Lưu yêu cầu",
   resolve: "Lưu kết quả",
 };

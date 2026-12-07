@@ -6,8 +6,6 @@ import { Badge } from "../../components/Badge";
 type Props = {
   ws: Row;
   u: Row;
-  status: string;
-  tables: Row[];
   open: (kind: string, data?: Row) => void;
   busy: boolean;
   stale: boolean;
@@ -18,8 +16,6 @@ type Props = {
 export function HandoversPage({
   ws,
   u,
-  status,
-  tables,
   open,
   busy,
   stale,

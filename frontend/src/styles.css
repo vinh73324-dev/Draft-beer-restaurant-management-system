@@ -245,12 +245,6 @@ strong {
 .sidebar .brand strong {
   font-size: 24px;
 }
-.nav-caption {
-  font-size: 14px;
-  color: #5b695f;
-  letter-spacing: 1.5px;
-  margin: 0 11px 15px;
-}
 .sidebar nav {
   display: flex;
   flex-direction: column;
@@ -1054,22 +1048,6 @@ strong {
 .report-filters button {
   font-size: 14px;
 }
-.report-numbers {
-  display: flex;
-  gap: 50px;
-  padding: 10px 0 30px;
-}
-.report-numbers small {
-  display: block;
-  color: #97a08d;
-  font-size: 14px;
-}
-.report-numbers strong {
-  display: block;
-  font-size: 34px;
-  margin-top: 10px;
-  font-weight: 600;
-}
 .bar-row {
   display: flex;
   align-items: center;
@@ -1111,17 +1089,6 @@ th {
   background: #f7f8f4;
   color: #87947b;
   font-weight: 500;
-}
-footer {
-  border-top: 1px solid var(--line);
-  padding: 20px 34px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 14px;
-  color: #98a18d;
-}
-footer span {
-  color: #b1b7aa;
 }
 .overlay {
   position: fixed;
@@ -1406,13 +1373,6 @@ footer span {
     font-size: 14px;
     line-height: 1.5;
   }
-  .workspace footer {
-    font-size: 8px;
-    padding: 20px 18px 90px;
-  }
-  .workspace footer span {
-    display: none;
-  }
   .session-heading {
     gap: 15px;
     align-items: flex-start;
@@ -1514,15 +1474,6 @@ footer span {
   }
   .cashier-grid {
     grid-template-columns: 1fr;
-  }
-  .report-numbers {
-    gap: 25px;
-  }
-  .report-numbers small {
-    font-size: 14px;
-  }
-  .report-numbers strong {
-    font-size: 28px;
   }
   .login-page {
     display: block;
@@ -1627,7 +1578,6 @@ footer span {
   }
   .sidebar,
   header,
-  footer,
   .mobile-nav,
   .toast,
   .overlay,
@@ -1718,11 +1668,6 @@ select {
 }
 .sidebar .brand span {
   color: #bdcfc3;
-}
-.nav-caption {
-  color: #a6c2b1;
-  letter-spacing: 0.08em;
-  font-size: 0.75rem;
 }
 .sidebar nav button {
   color: #d2e0d7;
@@ -2199,5 +2144,37 @@ button[aria-pressed="true"].selected-filter {
   }
   .session-heading h1 {
     font-size: 2rem;
+  }
+}
+
+.queue-overview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  padding: 16px 0 22px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.queue-overview strong {
+  color: var(--ink);
+}
+.sidebar .brand {
+  margin-bottom: 28px;
+}
+.workspace main {
+  min-height: calc(100vh - 70px);
+}
+.table-card.CLEANING:hover:not(:disabled) {
+  border-color: #315d73;
+  background: #e7f0f4;
+}
+@media (max-width: 700px) {
+  .queue-overview {
+    gap: 8px 16px;
+    padding: 0 0 18px;
+  }
+  .queue-overview strong {
+    width: 100%;
   }
 }

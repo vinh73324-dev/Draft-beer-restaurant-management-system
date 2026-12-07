@@ -7,8 +7,6 @@ type Props = {
   owned: boolean;
   ws: Row;
   s: Row;
-  status: string;
-  tables: Row[];
   open: (kind: string, data?: Row) => void;
   busy: boolean;
   stale: boolean;
@@ -23,8 +21,6 @@ export function TableDetailPage({
   owned,
   ws,
   s,
-  status,
-  tables,
   open,
   busy,
   stale,

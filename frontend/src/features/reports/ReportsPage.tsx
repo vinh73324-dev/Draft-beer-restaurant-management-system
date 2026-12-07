@@ -12,12 +12,9 @@ import { csvCell } from "../../services/workspace";
 
 type Props = {
   ws: Row;
-  status: string;
-  tables: Row[];
   sectionHeader: (title: string, description: string) => ReactNode;
   report: Row | null;
   setReport: Dispatch<SetStateAction<Row | null>>;
-  setError: Dispatch<SetStateAction<string>>;
 };
 function localInput(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000)

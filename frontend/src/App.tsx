@@ -40,6 +40,7 @@ export default function App() {
     [area, setArea] = useState(0),
     [query, setQuery] = useState(""),
     [status, setStatus] = useState(""),
+    [servingStatus, setServingStatus] = useState(""),
     [mine, setMine] = useState(false),
     [tab, setTab] = useState("details");
   const [loginError, setLoginError] = useState(""),
@@ -71,9 +72,12 @@ export default function App() {
     setFormError("");
     setStale(false);
     setStatus("");
+    setServingStatus("");
     setQuery("");
     setArea(0);
     setMine(false);
+    setRefreshing(false);
+    mutationKey.current = null;
     useCart.getState().clearAll();
     setLoading(false);
   };
@@ -117,10 +121,17 @@ export default function App() {
     return () => window.removeEventListener("auth-expired", expired);
   }, []);
   useEffect(() => {
-    if (!ws || dialog || busy) return;
-    const id = setInterval(() => void load(), 8000);
-    return () => clearInterval(id);
-  }, [!!ws, dialog, busy]);
+    if (!ws || dialog || busy || refreshing) return;
+    const refreshVisible = () => {
+      if (!document.hidden) void load();
+    };
+    const id = setInterval(refreshVisible, 8000);
+    document.addEventListener("visibilitychange", refreshVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refreshVisible);
+    };
+  }, [!!ws, dialog, busy, refreshing]);
   useEffect(() => {
     if (!notice) return;
     const id = setTimeout(() => setNotice(""), 6000);
@@ -147,7 +158,8 @@ export default function App() {
     } catch (e) {
       const err = e as ApiError;
       setFormError(err.message);
-      setError(err.message);
+      if (!dialog) setError(err.message);
+      if (!dialog && (err.status === 0 || err.status >= 500)) setStale(true);
       if (err.status >= 400 && err.status < 500 && err.status !== 409)
         mutationKey.current = null;
       if (err.status === 409) {
@@ -166,6 +178,11 @@ export default function App() {
     mutationKey.current = crypto.randomUUID();
     setFormError("");
     setDialog({ kind, ...data });
+  }
+  function quickAction(path: string, body: Row) {
+    if (running.current || stale) return;
+    mutationKey.current = crypto.randomUUID();
+    void mutate(path, body);
   }
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -288,6 +305,7 @@ export default function App() {
               {i.pending_qty !== null ? (
                 <>
                   <button
+                    disabled={busy || stale}
                     onClick={() =>
                       open("prepare", {
                         item: i,
@@ -299,6 +317,7 @@ export default function App() {
                     Duyệt thay đổi
                   </button>
                   <button
+                    disabled={busy || stale}
                     onClick={() =>
                       open("prepare", { item: i, session, to: "REJECT_CHANGE" })
                     }
@@ -311,11 +330,11 @@ export default function App() {
                   {["SENT", "PREPARING"].includes(i.status) && (
                     <button
                       className="primary"
+                      disabled={busy || stale}
                       onClick={() =>
-                        open("prepare", {
-                          item: i,
-                          session,
-                          to: i.status === "SENT" ? "PREPARING" : "READY",
+                        quickAction("/items/" + i.id + "/prepare", {
+                          expected_version: session.version,
+                          status: i.status === "SENT" ? "PREPARING" : "READY",
                         })
                       }
                     >
@@ -324,6 +343,7 @@ export default function App() {
                   )}
                   {["SENT", "PREPARING"].includes(i.status) && (
                     <button
+                      disabled={busy || stale}
                       onClick={() =>
                         open("prepare", { item: i, session, to: "UNAVAILABLE" })
                       }
@@ -348,7 +368,6 @@ export default function App() {
             hiên bia<span>PHỤC VỤ BÀN</span>
           </strong>
         </div>
-        <span className="nav-caption">KHÔNG GIAN LÀM VIỆC</span>
         <nav>
           {nav.map(([id, label, Icon]: any) => (
             <button
@@ -357,7 +376,6 @@ export default function App() {
               aria-current={page === id ? "page" : undefined}
               onClick={() => {
                 setPage(id);
-                setStatus("");
                 setSelected(0);
               }}
             >
@@ -418,7 +436,11 @@ export default function App() {
               {refreshing ? "Đang cập nhật…" : `Cập nhật ${time(ws.as_of)}`}
             </small>
             {waiter && !ws.shift && (
-              <button disabled={stale} onClick={() => open("shift")}>
+              <button
+                className="mobile-only"
+                disabled={stale}
+                onClick={() => open("shift")}
+              >
                 Nhận ca
               </button>
             )}
@@ -433,6 +455,7 @@ export default function App() {
             <button
               className="icon mobile-only"
               aria-label="Đăng xuất"
+              disabled={busy}
               onClick={async () => {
                 await api("/auth/logout", {}).catch(() => {});
                 sessionStorage.removeItem("hien-token");
@@ -466,6 +489,13 @@ export default function App() {
               pick={pick}
               open={open}
               sectionHeader={sectionHeader}
+              busy={busy}
+              stale={stale}
+              clean={(table) =>
+                quickAction("/tables/" + table.id + "/clean", {
+                  expected_version: table.version,
+                })
+              }
             />
           )}
           {page === "tables" && s && (
@@ -473,8 +503,6 @@ export default function App() {
               owned={owned}
               ws={ws}
               s={s}
-              status={status}
-              tables={tables}
               open={open}
               busy={busy}
               stale={stale}
@@ -491,9 +519,8 @@ export default function App() {
               station={station}
               ws={ws}
               u={u}
-              status={status}
-              setStatus={setStatus}
-              tables={tables}
+              status={servingStatus}
+              setStatus={setServingStatus}
               pick={pick}
               sectionHeader={sectionHeader}
               itemRow={itemRow}
@@ -503,8 +530,6 @@ export default function App() {
           {page === "cashier" && (
             <CashierPage
               ws={ws}
-              status={status}
-              tables={tables}
               open={open}
               busy={busy}
               stale={stale}
@@ -515,8 +540,6 @@ export default function App() {
             <HandoversPage
               ws={ws}
               u={u}
-              status={status}
-              tables={tables}
               open={open}
               busy={busy}
               stale={stale}
@@ -530,19 +553,12 @@ export default function App() {
           {page === "reports" && (
             <ReportsPage
               ws={ws}
-              status={status}
-              tables={tables}
               sectionHeader={sectionHeader}
               report={report}
               setReport={setReport}
-              setError={setError}
             />
           )}
         </main>
-        <footer>
-          Hiên Bia · Quản lý nhà hàng{" "}
-          <span>Bàn · Gọi món · Phục vụ · Thu ngân</span>
-        </footer>
       </div>
       <nav className="mobile-nav">
         {nav.map(([id, label, Icon]: any) => (
@@ -551,7 +567,6 @@ export default function App() {
             className={page === id ? "active" : ""}
             onClick={() => {
               setPage(id);
-              setStatus("");
               setSelected(0);
             }}
           >

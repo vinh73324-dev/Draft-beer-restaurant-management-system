@@ -1,6 +1,10 @@
 import type { Dispatch, SetStateAction, ReactNode } from "react";
 import { labels, type Row } from "../../services/api";
-import { elapsedMinutes, pendingItems } from "../../services/workspace";
+import {
+  elapsedMinutes,
+  pendingItems,
+  pendingSince,
+} from "../../services/workspace";
 
 type Props = {
   waiter: boolean;
@@ -9,7 +13,6 @@ type Props = {
   u: Row;
   status: string;
   setStatus: Dispatch<SetStateAction<string>>;
-  tables: Row[];
   pick: (session: Row) => void;
   sectionHeader: (title: string, description: string) => ReactNode;
   itemRow: (item: Row, session: Row) => ReactNode;
@@ -23,7 +26,6 @@ export function ServingPage({
   u,
   status,
   setStatus,
-  tables,
   pick,
   sectionHeader,
   itemRow,
@@ -33,13 +35,7 @@ export function ServingPage({
     (s: Row) => !waiter || s.assigned_to === u.id,
   );
   const allItems = sessions.flatMap((s: Row) => pendingItems(s));
-  const orderTime = (s: Row) =>
-    Math.min(
-      ...s.orders
-        .filter((o: Row) => o.sent_at)
-        .map((o: Row) => Date.parse(o.sent_at)),
-      Date.parse(ws.as_of),
-    );
+  const orderTime = (s: Row) => Date.parse(pendingSince(s, ws.as_of));
   return (
     <>
       {sectionHeader(
@@ -48,36 +44,16 @@ export function ServingPage({
           ? "Cập nhật đúng tiến độ; điều chỉnh đã làm cần được duyệt."
           : "Ưu tiên món sẵn sàng và công việc chưa hoàn tất.",
       )}
-      <div className="operational-summary">
-        <div>
-          <span>Món chờ chuẩn bị</span>
-          <strong>
-            {allItems.filter((i: Row) => i.status === "SENT").length}
-          </strong>
-        </div>
-        <div>
-          <span>Đang chuẩn bị</span>
-          <strong>
-            {allItems.filter((i: Row) => i.status === "PREPARING").length}
-          </strong>
-        </div>
-        <div>
-          <span>Sẵn sàng giao</span>
-          <strong>
-            {allItems.filter((i: Row) => i.status === "READY").length}
-          </strong>
-        </div>
-        <div>
-          <span>Cần điều chỉnh / hết món</span>
-          <strong>
-            {
-              allItems.filter(
-                (i: Row) =>
-                  i.pending_qty !== null || i.status === "UNAVAILABLE",
-              ).length
-            }
-          </strong>
-        </div>
+      <div className="queue-overview">
+        <strong>{allItems.length} dòng món cần xử lý</strong>
+        <span>
+          {sessions.filter((s: Row) => pendingItems(s).length > 0).length} bàn /
+          phiên
+        </span>
+        <span>
+          {allItems.filter((i: Row) => i.pending_qty !== null).length} yêu cầu
+          điều chỉnh
+        </span>
       </div>
       <div className="tabs queue-tabs">
         <button
@@ -131,12 +107,12 @@ export function ServingPage({
                   )}
                 </div>
                 <p className="queue-age">
-                  Lượt gửi đầu cách đây{" "}
+                  Lượt đang chờ lâu nhất:{" "}
                   {elapsedMinutes(
                     new Date(orderTime(x)).toISOString(),
                     ws.as_of,
                   )}{" "}
-                  phút · ưu tiên theo thời điểm gửi
+                  phút
                 </p>
                 {its
                   .sort(

@@ -5,8 +5,6 @@ import { normalizeSearch } from "../../services/workspace";
 import { Badge } from "../../components/Badge";
 type Props = {
   ws: Row;
-  status: string;
-  tables: Row[];
   open: (kind: string, data?: Row) => void;
   busy: boolean;
   stale: boolean;
