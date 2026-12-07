@@ -8,7 +8,10 @@ export class ApiError extends Error {
 }
 export async function api(path: string, body?: unknown, key?: string) {
   const token = sessionStorage.getItem("hien-token");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
   let r: Response;
+  let data: any;
   try {
     r = await fetch("/api/v1" + path, {
       method: body === undefined ? "GET" : "POST",
@@ -22,16 +25,30 @@ export async function api(path: string, body?: unknown, key?: string) {
             }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
     });
-  } catch {
+    try {
+      data = await r.json();
+    } catch (error) {
+      if (controller.signal.aborted) throw error;
+      if (r.ok)
+        throw new ApiError(
+          502,
+          "Phản hồi máy chủ không hợp lệ. Hãy tải lại để kiểm tra trạng thái trước khi thử lại.",
+        );
+      data = { detail: "Máy chủ chưa sẵn sàng. Thử tải lại sau." };
+    }
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new ApiError(
       0,
-      "Không kết nối được máy chủ. Nội dung chưa được xác nhận lưu.",
+      controller.signal.aborted
+        ? "Máy chủ phản hồi quá lâu. Nội dung chưa được xác nhận lưu; hãy tải lại để kiểm tra trạng thái trước khi thử lại."
+        : "Không kết nối được máy chủ. Nội dung chưa được xác nhận lưu.",
     );
+  } finally {
+    clearTimeout(timeout);
   }
-  const data = await r
-    .json()
-    .catch(() => ({ detail: "Máy chủ chưa sẵn sàng. Thử tải lại sau." }));
   if (!r.ok) {
     if (r.status === 401) {
       sessionStorage.removeItem("hien-token");

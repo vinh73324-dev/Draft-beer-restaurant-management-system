@@ -14,6 +14,15 @@ export function pendingItems(session: Row): Row[] {
   );
 }
 
+export function pendingSince(session: Row, asOf: string): string {
+  const orderIds = new Set(pendingItems(session).map((item) => item.order_id));
+  const times = session.orders
+    .filter((order: Row) => orderIds.has(order.id) && order.sent_at)
+    .map((order: Row) => Date.parse(order.sent_at))
+    .filter(Number.isFinite);
+  return times.length ? new Date(Math.min(...times)).toISOString() : asOf;
+}
+
 export function sessionWork(session: Row) {
   return {
     ready: session.items.filter((item: Row) => item.status === "READY").length,

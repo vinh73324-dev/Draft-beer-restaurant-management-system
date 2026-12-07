@@ -33,6 +33,9 @@ function moduleAt(file, extras = {}) {
     Intl,
     Error,
     Response,
+    AbortController,
+    setTimeout,
+    clearTimeout,
     ...extras,
   });
   return exports;
@@ -159,3 +162,107 @@ test("CSV escapes separators and neutralizes spreadsheet formulas", () => {
   );
   assert.equal(elapsedMinutes("invalid", "invalid"), 0);
 });
+
+test("API timeout releases a pending mutation without claiming success or retrying", async () => {
+  let expire,
+    calls = 0,
+    cleared = false;
+  const { api } = moduleAt("services/api.ts", {
+    setTimeout: (fn) => {
+      expire = fn;
+      return 1;
+    },
+    clearTimeout: () => {
+      cleared = true;
+    },
+    fetch: async (url, options) => {
+      calls++;
+      return new Promise((resolve, reject) =>
+        options.signal.addEventListener("abort", () =>
+          reject(new Error("aborted")),
+        ),
+      );
+    },
+  });
+  const pending = api("/orders", {}, "same-intent");
+  expire();
+  await assert.rejects(
+    pending,
+    (err) =>
+      err.status === 0 &&
+      err.message.includes("phản hồi quá lâu") &&
+      err.message.includes("chưa được xác nhận lưu"),
+  );
+  assert.equal(calls, 1);
+  assert.equal(cleared, true);
+});
+
+test("a successful HTTP status with an invalid response is not accepted as a saved mutation", async () => {
+  const { api } = moduleAt("services/api.ts", {
+    fetch: async () => new Response("<html>proxy</html>", { status: 200 }),
+  });
+  await assert.rejects(
+    api("/orders", {}),
+    (err) => err.status === 502 && err.message.includes("không hợp lệ"),
+  );
+});
+
+test("queue age uses pending orders rather than an old completed order", () => {
+  const { pendingSince } = moduleAt("services/workspace.ts");
+  const session = {
+    items: [
+      { order_id: 1, status: "SERVED" },
+      { order_id: 2, status: "SENT" },
+    ],
+    orders: [
+      { id: 1, sent_at: "2026-12-07T01:00:00Z" },
+      { id: 2, sent_at: "2026-12-07T03:00:00Z" },
+    ],
+  };
+  assert.equal(
+    pendingSince(session, "2026-12-07T04:00:00Z"),
+    "2026-12-07T03:00:00.000Z",
+  );
+  assert.equal(
+    pendingSince({ items: [], orders: [] }, "2026-12-07T04:00:00Z"),
+    "2026-12-07T04:00:00Z",
+  );
+});
+
+test(
+  "API deadline also covers a response body that stalls after headers",
+  { timeout: 1000 },
+  async () => {
+    let expire, bodyStarted;
+    const started = new Promise((resolve) => {
+      bodyStarted = resolve;
+    });
+    const { api } = moduleAt("services/api.ts", {
+      setTimeout: (fn) => {
+        expire = fn;
+        return 1;
+      },
+      clearTimeout: () => {},
+      fetch: async (url, options) => ({
+        ok: true,
+        status: 200,
+        json: () => {
+          bodyStarted();
+          return new Promise((resolve, reject) =>
+            options.signal.addEventListener("abort", () =>
+              reject(new Error("body aborted")),
+            ),
+          );
+        },
+      }),
+    });
+    const pending = api("/workspace");
+    await started;
+    expire();
+    await assert.rejects(
+      pending,
+      (error) =>
+        error.status === 0 && error.message.includes("phản hồi quá lâu"),
+    );
+  },
+);
