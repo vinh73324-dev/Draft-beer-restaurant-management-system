@@ -4,12 +4,14 @@ from datetime import datetime, timedelta, timezone
 from app.domain.rules import ensure
 from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, func
 from app.domain.models import (
     Area,
     Assignment,
+    CustomerOrder,
     DiningTable,
     PaymentRequest,
+    OrderItem,
     ServiceTask,
     SessionTable,
     TableSession,
@@ -74,30 +76,68 @@ def report(
         if area_id is not None:
             ensure(area_id in aids, "Không có quyền khu vực.", 403)
             aids = [area_id]
-        tids = {x.id for x in repo.rows(db, DiningTable) if x.area_id in aids}
-        linked = {
-            x.session_id for x in repo.rows(db, SessionTable) if x.table_id in tids
-        }
-        ss = [
-            s
-            for s in repo.rows(db, TableSession)
-            if s.id in linked and a <= s.opened_at <= b and s.status != "MERGED"
-        ]
-        ids = {s.id for s in ss}
-        tasks = [x for x in repo.rows(db, ServiceTask) if x.session_id in ids]
-        ts = [x for x in repo.rows(db, DiningTable) if x.id in tids]
-        payments = [
-            p
-            for p in repo.rows(db, PaymentRequest)
-            if p.session_id in ids and p.status == "CONFIRMED"
-        ]
+        ts = list(db.scalars(select(DiningTable).where(DiningTable.area_id.in_(aids))))
+        linked = select(SessionTable.session_id).where(
+            SessionTable.table_id.in_([t.id for t in ts])
+        )
+        ss = list(
+            db.scalars(
+                select(TableSession)
+                .where(
+                    TableSession.id.in_(linked),
+                    TableSession.opened_at >= a,
+                    TableSession.opened_at <= b,
+                    TableSession.status != "MERGED",
+                )
+                .order_by(TableSession.id)
+            )
+        )
+        ids = [s.id for s in ss]
+        # Aggregate once for the selected sessions, rather than querying each row.
+        amounts = dict(
+            db.execute(
+                select(
+                    CustomerOrder.session_id,
+                    func.sum(OrderItem.unit_price * OrderItem.qty),
+                )
+                .join(OrderItem, OrderItem.order_id == CustomerOrder.id)
+                .where(
+                    CustomerOrder.session_id.in_(ids), OrderItem.status != "CANCELLED"
+                )
+                .group_by(CustomerOrder.session_id)
+            ).all()
+        )
+        payments = dict(
+            db.execute(
+                select(PaymentRequest.session_id, func.sum(PaymentRequest.amount))
+                .where(
+                    PaymentRequest.session_id.in_(ids),
+                    PaymentRequest.status == "CONFIRMED",
+                )
+                .group_by(PaymentRequest.session_id)
+            ).all()
+        )
+        open_tasks = db.scalar(
+            select(func.count(ServiceTask.id)).where(
+                ServiceTask.session_id.in_(ids), ServiceTask.status == "OPEN"
+            )
+        )
+        table_codes = {}
+        for session_id, code in db.execute(
+            select(SessionTable.session_id, DiningTable.code)
+            .join(DiningTable, DiningTable.id == SessionTable.table_id)
+            .where(SessionTable.session_id.in_(ids))
+            .distinct()
+            .order_by(DiningTable.code)
+        ):
+            table_codes.setdefault(session_id, []).append(code)
         return {
             "start": a.isoformat() + "Z",
             "end": b.isoformat() + "Z",
             "session_count": len(ss),
             "guest_count": sum(s.guest_count for s in ss),
-            "open_tasks": sum(t.status == "OPEN" for t in tasks),
-            "confirmed_amount": str(sum((p.amount for p in payments), Decimal(0))),
+            "open_tasks": open_tasks,
+            "confirmed_amount": str(sum(payments.values(), Decimal(0))),
             "table_status": {
                 s: sum(t.status == s for t in ts)
                 for s in ["EMPTY", "IN_SERVICE", "AWAITING_PAYMENT", "CLEANING"]
@@ -108,22 +148,9 @@ def report(
                     "guest_count": s.guest_count,
                     "status": s.status,
                     "opened_at": s.opened_at.isoformat() + "Z",
-                    "tables": list(
-                        db.scalars(
-                            select(DiningTable.code)
-                            .join(SessionTable)
-                            .where(SessionTable.session_id == s.id)
-                            .distinct()
-                            .order_by(DiningTable.code)
-                        )
-                    ),
-                    "total": str(svc.total(db, s.id)),
-                    "confirmed_amount": str(
-                        sum(
-                            (p.amount for p in payments if p.session_id == s.id),
-                            Decimal(0),
-                        )
-                    ),
+                    "tables": table_codes.get(s.id, []),
+                    "total": str(amounts.get(s.id, Decimal(0))),
+                    "confirmed_amount": str(payments.get(s.id, Decimal(0))),
                 }
                 for s in ss
             ],

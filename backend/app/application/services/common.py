@@ -9,7 +9,11 @@ from app.domain.models import (
     ActionLog,
     Assignment,
     CustomerOrder,
+    DiningTable,
     Idempotency,
+    Occupancy,
+    OrderItem,
+    PaymentRequest,
     ServiceTask,
     Shift,
     TableSession,
@@ -97,6 +101,66 @@ def session_view(db, s):
     d["payment"] = serialize(p) if p else None
     d["total"] = str(total(db, s.id))
     return d
+
+
+def session_views(db, sessions):
+    """Read the workspace sessions in batches; mutation views remain unchanged."""
+    if not sessions:
+        return []
+    views = {
+        s.id: dict(
+            serialize(s),
+            tables=[],
+            items=[],
+            orders=[],
+            tasks=[],
+            payment=None,
+            total="0",
+        )
+        for s in sessions
+    }
+    ids = list(views)
+    for sid, table in db.execute(
+        select(Occupancy.session_id, DiningTable)
+        .join(DiningTable, DiningTable.id == Occupancy.table_id)
+        .where(Occupancy.session_id.in_(ids))
+        .order_by(DiningTable.id)
+    ):
+        views[sid]["tables"].append(serialize(table))
+    order_sessions = {}
+    for order in db.scalars(
+        select(CustomerOrder)
+        .where(CustomerOrder.session_id.in_(ids))
+        .order_by(CustomerOrder.id)
+    ):
+        order_sessions[order.id] = order.session_id
+        views[order.session_id]["orders"].append(serialize(order))
+    totals = {sid: Decimal(0) for sid in ids}
+    for item in db.scalars(
+        select(OrderItem)
+        .where(OrderItem.order_id.in_(order_sessions))
+        .order_by(OrderItem.id)
+    ):
+        sid = order_sessions[item.order_id]
+        views[sid]["items"].append(serialize(item))
+        if item.status != "CANCELLED":
+            totals[sid] += item.unit_price * item.qty
+    for task in db.scalars(
+        select(ServiceTask)
+        .where(ServiceTask.session_id.in_(ids))
+        .order_by(ServiceTask.id)
+    ):
+        views[task.session_id]["tasks"].append(serialize(task))
+    for payment_request in db.scalars(
+        select(PaymentRequest)
+        .where(PaymentRequest.session_id.in_(ids))
+        .order_by(PaymentRequest.id.desc())
+    ):
+        if views[payment_request.session_id]["payment"] is None:
+            views[payment_request.session_id]["payment"] = serialize(payment_request)
+    for sid, amount in totals.items():
+        views[sid]["total"] = str(amount)
+    return list(views.values())
 
 
 def unresolved(db, sid):

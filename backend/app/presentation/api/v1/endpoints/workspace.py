@@ -1,7 +1,7 @@
 """Endpoint module Không gian làm việc."""
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from app.domain.models import (
     ActionLog,
     Area,
@@ -18,6 +18,7 @@ from app.domain.models import (
 )
 from app.infrastructure import repositories as repo
 from app.application import services as svc
+from app.application.services.common import session_views
 from app.infrastructure.db import transaction
 from app.infrastructure.security import current_user
 from app.presentation.api.dependencies import user_view
@@ -36,15 +37,22 @@ def workspace(u=Depends(current_user)):
         ts = repo.rows(db, DiningTable)
         if u.role_code == "WAITER":
             ts = [t for t in ts if t.area_id in aids]
+        table_ids = {t.id for t in ts}
         sids = {
             o.session_id
             for o in db.scalars(select(Occupancy))
-            if any(t.id == o.table_id for t in ts)
+            if o.table_id in table_ids
         }
-        sessions = [
-            svc.session_view(db, repo.get(db, TableSession, sid))
-            for sid in sorted(sids)
-        ]
+        sessions = session_views(
+            db,
+            list(
+                db.scalars(
+                    select(TableSession)
+                    .where(TableSession.id.in_(sids))
+                    .order_by(TableSession.id)
+                )
+            ),
+        )
         if u.role_code in ("KITCHEN", "BAR"):
             for s in sessions:
                 s["items"] = [i for i in s["items"] if i["station"] == u.role_code]
@@ -56,16 +64,17 @@ def workspace(u=Depends(current_user)):
             if u.role_code == "WAITER"
             else []
         )
-        history_ids = {
-            l.session_id
-            for l in repo.rows(db, SessionTable)
-            if any(t.id == l.table_id for t in ts)
-        }
-        log_rows = list(db.scalars(select(ActionLog).order_by(ActionLog.id.desc())))
+        log_query = select(ActionLog, User.name).join(
+            User, User.id == ActionLog.actor_id
+        )
         if u.role_code == "WAITER":
-            log_rows = [
-                a for a in log_rows if a.session_id in history_ids or a.actor_id == u.id
-            ]
+            history_ids = select(SessionTable.session_id).where(
+                SessionTable.table_id.in_(table_ids)
+            )
+            log_query = log_query.where(
+                or_(ActionLog.session_id.in_(history_ids), ActionLog.actor_id == u.id)
+            )
+        log_rows = db.execute(log_query.order_by(ActionLog.id.desc()).limit(100)).all()
         return {
             "user": user_view(u),
             "areas": [
@@ -85,9 +94,6 @@ def workspace(u=Depends(current_user)):
                 )
             ],
             "handovers": [svc.serialize(h) for h in hs],
-            "logs": [
-                dict(svc.serialize(a), actor=repo.get(db, User, a.actor_id).name)
-                for a in log_rows[:100]
-            ],
+            "logs": [dict(svc.serialize(a), actor=name) for a, name in log_rows],
             "as_of": now().isoformat() + "Z",
         }
