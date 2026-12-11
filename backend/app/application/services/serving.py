@@ -11,7 +11,7 @@ from app.domain.models import (
 )
 from app.domain.rules import ensure, version, next_item
 from app.infrastructure.repositories import get, payment
-from .common import audit, role, session_access, bump, session_view
+from .common import audit, role, session_access, bump, session_view, station_view
 
 
 def station_item(db, u, iid, data):
@@ -60,7 +60,7 @@ def station_item(db, u, iid, data):
     bump(s)
     audit(db, u, "PREPARATION", f"Món #{iid}: {data.status}", s.id)
     db.flush()
-    return session_view(db, s)
+    return station_view(session_view(db, s), u.role_code)
 
 
 def serve(db, u, iid, data):
@@ -107,7 +107,12 @@ def task_create(db, u, sid, data):
 
 def task_resolve(db, u, tid, data):
     t = get(db, ServiceTask, tid)
-    s = session_access(db, u, t.session_id, data.expected_version)
+    if u.role_code == "MANAGER":
+        s = get(db, TableSession, t.session_id)
+        version(s, data.expected_version)
+        ensure(s.status == "ACTIVE", "Phiên đã kết thúc.")
+    else:
+        s = session_access(db, u, t.session_id, data.expected_version)
     ensure(t.status == "OPEN", "Yêu cầu đã xử lý.")
     t.status = "RESOLVED"
     t.resolution = data.resolution

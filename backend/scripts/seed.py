@@ -24,6 +24,7 @@ def seed(db):
         (4, "thungan", "Thu ngân", "CASHIER"),
         (5, "bep", "Bếp", "KITCHEN"),
         (6, "quay", "Quầy bia", "BAR"),
+        (7, "quanly", "Quản lý", "MANAGER"),
     ]:
         db.add(
             User(

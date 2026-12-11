@@ -163,6 +163,29 @@ def session_views(db, sessions):
     return list(views.values())
 
 
+def station_view(view, station):
+    """Bếp/quầy chỉ nhận phiếu đã gửi tại trạm; không nhận dữ liệu thu tiền."""
+    items_at_station = [
+        {k: v for k, v in item.items() if k != "unit_price"}
+        for item in view["items"]
+        if item["station"] == station and item["status"] != "DRAFT"
+    ]
+    order_ids = {item["order_id"] for item in items_at_station}
+    return {
+        "id": view["id"],
+        "version": view["version"],
+        "guest_count": view["guest_count"],
+        "opened_at": view["opened_at"],
+        "tables": [{k: t[k] for k in ("id", "code")} for t in view["tables"]],
+        "items": items_at_station,
+        "orders": [
+            {k: o[k] for k in ("id", "sent_at")}
+            for o in view["orders"]
+            if o["id"] in order_ids
+        ],
+    }
+
+
 def unresolved(db, sid):
     return [
         i

@@ -44,7 +44,7 @@ def report(
     area_id: int | None = None,
     u=Depends(current_user),
 ):
-    svc.role(u, "WAITER", "CASHIER")
+    svc.role(u, "WAITER", "CASHIER", "MANAGER")
     try:
         current = now()
         local_midnight = (
@@ -154,5 +154,5 @@ def report(
                 }
                 for s in ss
             ],
-            "definition": "Phiên không MERGED mở trong khoảng UTC, từng phiên tính một lần; trạng thái bàn là hiện tại. Tiền xác nhận của các phiên trong tập này, không phải doanh thu kế toán theo ngày thu.",
+            "definition": "Mỗi lượt khách mở trong khoảng đã chọn được tính một lần, bỏ lượt nguồn đã gộp. Trạng thái bàn là hiện tại. Tiền đã xác nhận thuộc các lượt khách này, không phải doanh thu theo thời điểm thu tiền.",
         }

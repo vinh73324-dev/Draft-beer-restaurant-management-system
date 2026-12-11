@@ -19,9 +19,10 @@ from app.presentation.api.v1.endpoints import (
     handovers,
     workspace,
     reports,
+    management,
 )
 
-app = FastAPI(title="Hiên Bia · Phục vụ bàn", version="1.1.0")
+app = FastAPI(title="Nhậu Tự Do · Quản lý nhà hàng", version="1.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.getenv(
@@ -84,5 +85,6 @@ for router in (
     handovers.router,
     workspace.router,
     reports.router,
+    management.router,
 ):
     app.include_router(router)

@@ -18,7 +18,8 @@ from app.domain.models import (
 )
 from app.infrastructure import repositories as repo
 from app.application import services as svc
-from app.application.services.common import session_views
+from app.application.services.common import session_views, station_view
+from app.domain.roles import ROLES
 from app.infrastructure.db import transaction
 from app.infrastructure.security import current_user
 from app.presentation.api.dependencies import user_view
@@ -28,6 +29,8 @@ router = APIRouter(tags=["Không gian làm việc"])
 
 @router.get("/api/v1/workspace")
 def workspace(u=Depends(current_user)):
+    svc.role(u, *ROLES)
+    station = u.role_code in ("KITCHEN", "BAR")
     # One read transaction returns a coherent UI payload; mutations use the same lock
     # so separate table/session/task reads cannot straddle an application mutation.
     with transaction() as db:
@@ -53,9 +56,9 @@ def workspace(u=Depends(current_user)):
                 )
             ),
         )
-        if u.role_code in ("KITCHEN", "BAR"):
-            for s in sessions:
-                s["items"] = [i for i in s["items"] if i["station"] == u.role_code]
+        if station:
+            sessions = [station_view(s, u.role_code) for s in sessions]
+            sessions = [s for s in sessions if s["items"]]
         sh = svc.current_shift(db, u)
         hs = (
             repo.rows(
@@ -74,6 +77,8 @@ def workspace(u=Depends(current_user)):
             log_query = log_query.where(
                 or_(ActionLog.session_id.in_(history_ids), ActionLog.actor_id == u.id)
             )
+        elif station:
+            log_query = log_query.where(ActionLog.actor_id == u.id)
         log_rows = db.execute(log_query.order_by(ActionLog.id.desc()).limit(100)).all()
         return {
             "user": user_view(u),
@@ -86,13 +91,19 @@ def workspace(u=Depends(current_user)):
             "sessions": sessions,
             "shift": svc.serialize(sh) if sh else None,
             "categories": [svc.serialize(c) for c in repo.rows(db, MenuCategory)],
-            "menu": [svc.serialize(m) for m in repo.rows(db, MenuItem)],
-            "team": [
-                user_view(x)
-                for x in repo.rows(
-                    db, User, User.role_code == "WAITER", User.is_active.is_(True)
-                )
-            ],
+            "menu": (
+                [] if station else [svc.serialize(m) for m in repo.rows(db, MenuItem)]
+            ),
+            "team": (
+                []
+                if station
+                else [
+                    user_view(x)
+                    for x in repo.rows(
+                        db, User, User.role_code == "WAITER", User.is_active.is_(True)
+                    )
+                ]
+            ),
             "handovers": [svc.serialize(h) for h in hs],
             "logs": [dict(svc.serialize(a), actor=name) for a, name in log_rows],
             "as_of": now().isoformat() + "Z",
