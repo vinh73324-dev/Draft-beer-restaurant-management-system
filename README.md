@@ -1,15 +1,30 @@
-# Hệ thống quản lý nhà hàng bia hơi
+# Nhậu Tự Do — Quản lý nhà hàng
 
 Ứng dụng quản lý bàn, gọi món, phục vụ, thanh toán và bàn giao ca. Backend dùng FastAPI, SQLAlchemy và Alembic; frontend dùng React, TypeScript và Vite. Hỗ trợ MySQL và SQLite.
 
 ## Chức năng
 
-- Đăng nhập và phân quyền nhân viên phục vụ, thu ngân, bếp và quầy.
+- Đăng nhập theo bốn nhóm nghiệp vụ: phục vụ, chế biến, thu ngân và quản lý. Chế biến gồm trạm bếp và quầy đồ uống.
 - Nhận ca, mở bàn, chuyển bàn, gộp bàn, kết thúc và dọn bàn.
 - Tìm món, lưu phiếu nháp, gửi món, gọi thêm, đổi và hủy món.
 - Theo dõi tiến độ phục vụ, xử lý sự cố và yêu cầu chăm sóc.
 - Tạm tính, đối soát thanh toán và bàn giao ca hai bước.
 - Xem báo cáo ca, xuất CSV và tra cứu lịch sử thao tác.
+- Quản lý chỉnh thực đơn, thông tin bàn trống, tên/quyền/khu vực nhân viên và ghi nhận kết quả xử lý sự cố.
+
+## Vai trò và phạm vi
+
+| Vai trò | Màn hình đầu tiên | Trách nhiệm |
+|---|---|---|
+| Phục vụ | Sơ đồ bàn | Nhận ca, gọi/giao món và chăm sóc bàn được phân công; gửi yêu cầu thu ngân |
+| Chế biến · Bếp | Phiếu chế biến | Xử lý món ăn đã gửi tới bếp, cập nhật tiến độ và báo hết món |
+| Chế biến · Quầy đồ uống | Quầy đồ uống | Xử lý đồ uống tại quầy; không xem giá, thanh toán hoặc báo cáo tài chính |
+| Thu ngân | Yêu cầu thanh toán | Đối chiếu và xác nhận số tiền thực nhận; xem báo cáo |
+| Quản lý | Vận hành Nhậu Tự Do | Chỉnh danh mục hiện có, phân công nhân viên, xử lý sự cố và xem báo cáo; không xác nhận thu tiền |
+
+Bếp và quầy dùng chung màn hình chế biến, giữ mã quyền riêng để giới hạn trạm. Khách hàng là actor nghiệp vụ, chưa có tài khoản hoặc ứng dụng đặt món riêng. Mỗi tài khoản hiện có một vai trò; không gộp quản lý với thu ngân.
+
+Đổi giá chỉ áp dụng cho lượt gọi mới, giữ đơn giá đã lưu trên món cũ. Chỉ sửa thông tin bàn khi bàn trống. Nhân viên phải bàn giao và kết thúc ca trước khi đổi quyền/khu vực hoặc khóa tài khoản; phiên đăng nhập cũ sẽ hết hiệu lực. Quản lý không thể tự đổi quyền hoặc khóa chính mình.
 
 Sơ đồ bàn hiển thị thời gian phục vụ và công việc cần xử lý. Thu ngân có bộ lọc hàng chờ; lịch sử hỗ trợ tìm kiếm theo người và nội dung. Báo cáo nhận thời gian địa phương từ trình duyệt và chuyển sang UTC để truy vấn; API mặc định lấy từ đầu ngày Việt Nam. Trạng thái bàn trong báo cáo là hiện tại, còn tiền xác nhận tính theo các phiên mở trong khoảng đã chọn.
 
@@ -43,8 +58,11 @@ Mở **http://127.0.0.1:5173**. Giữ terminal mở; nhấn **Ctrl+C** để d�
 | `thungan` | Thu ngân |
 | `bep` | Bếp |
 | `quay` | Quầy |
+| `quanly` | Quản lý |
 
 Mật khẩu là giá trị đã nhập khi tạo dữ liệu mẫu. Chạy lại seed không thay mật khẩu tài khoản đã tồn tại.
+
+Với database đã có dữ liệu từ phiên bản cũ, seed không tự thêm hoặc nâng quyền tài khoản. Trong thư mục `backend/`, đặt `DATABASE_URL` tới database cần dùng, kích hoạt virtualenv rồi chạy `python scripts/create_manager.py` để tạo tài khoản quản lý mới. Công cụ hỏi mật khẩu riêng, không sửa tài khoản cũ hoặc tạo lại database.
 
 Nếu cổng đang được dùng:
 

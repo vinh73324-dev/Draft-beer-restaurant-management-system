@@ -7,7 +7,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    p = argparse.ArgumentParser(description="Hiên Bia — local PTTKHT demo")
+    # Windows terminals and redirected pipes may default to a legacy code page.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+    p = argparse.ArgumentParser(description="Nhậu Tự Do — local PTTKHT demo")
     p.add_argument("--api-port", type=int, default=8000)
     p.add_argument("--web-port", type=int, default=5173)
     p.add_argument("--database-url")
@@ -119,7 +123,7 @@ def main():
             raise RuntimeError("Chưa sẵn sàng sau 30 giây. Xem .local/.")
         print("Sẵn sàng:", f"http://127.0.0.1:{args.web_port}", health, flush=True)
         print(
-            "Tài khoản: tuyen / vinh / qanh / thungan / bep / quay. Ctrl+C để dừng.",
+            "Tài khoản: tuyen / vinh / qanh / thungan / bep / quay / quanly. Ctrl+C để dừng.",
             flush=True,
         )
         if args.check:
