@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction, ReactNode } from "react";
+import { Clock3 } from "lucide-react";
 import { labels, type Row } from "../../services/api";
 import {
   elapsedMinutes,
@@ -39,9 +40,13 @@ export function ServingPage({
   return (
     <>
       {sectionHeader(
-        station ? "Phiếu cần chuẩn bị" : "Theo dõi món",
         station
-          ? "Cập nhật đúng tiến độ; điều chỉnh đã làm cần được duyệt."
+          ? u.role_code === "BAR"
+            ? "Quầy đồ uống"
+            : "Bếp · Phiếu chế biến"
+          : "Theo dõi món",
+        station
+          ? "Nhận món tại trạm của bạn. Cập nhật ngay khi bắt đầu và khi món sẵn sàng."
           : "Ưu tiên món sẵn sàng và công việc chưa hoàn tất.",
       )}
       <div className="queue-overview">
@@ -106,8 +111,16 @@ export function ServingPage({
                     </button>
                   )}
                 </div>
-                <p className="queue-age">
-                  Lượt đang chờ lâu nhất:{" "}
+                <p
+                  className={
+                    "queue-age " +
+                    (elapsedMinutes(pendingSince(x, ws.as_of), ws.as_of) >= 15
+                      ? "long-wait"
+                      : "")
+                  }
+                >
+                  <Clock3 size={16} aria-hidden="true" /> Lượt đang chờ lâu
+                  nhất:{" "}
                   {elapsedMinutes(
                     new Date(orderTime(x)).toISOString(),
                     ws.as_of,

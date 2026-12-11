@@ -249,7 +249,7 @@ export function TableDetailPage({
             <button onClick={() => window.print()}>In tạm tính</button>
           </div>
           <div className="receipt-only">
-            <h2>HIÊN BIA · TẠM TÍNH</h2>
+            <h2>NHẬU TỰ DO · TẠM TÍNH</h2>
             <p>
               {s.tables.map((t: Row) => t.code).join(" + ")} · Phiên #{s.id}
             </p>

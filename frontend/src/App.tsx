@@ -1,4 +1,5 @@
 import { Badge } from "./components/Badge";
+import { Brand } from "./components/Brand";
 import { LoginPage } from "./features/auth/LoginPage";
 import { TablesPage } from "./features/tables/TablesPage";
 import { TableDetailPage } from "./features/tables/TableDetailPage";
@@ -7,6 +8,8 @@ import { CashierPage } from "./features/payments/CashierPage";
 import { HandoversPage } from "./features/handovers/HandoversPage";
 import { HistoryPage } from "./features/history/HistoryPage";
 import { ReportsPage } from "./features/reports/ReportsPage";
+import { ManagementPage } from "./features/management/ManagementPage";
+import { roles, roleLabel } from "./services/roles";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   LayoutGrid,
@@ -19,7 +22,7 @@ import {
   LogOut,
   RefreshCw,
   Check,
-  Beer,
+  Settings2,
 } from "lucide-react";
 import { api, ApiError, money, time, Row } from "./services/api";
 import { OperationDialog } from "./components/OperationDialog";
@@ -27,13 +30,8 @@ import { OperationDialog } from "./components/OperationDialog";
 import { useCart } from "./features/menu/cart";
 import { normalizeSearch } from "./services/workspace";
 import "./styles.css";
-const roleNames: Record<string, string> = {
-  WAITER: "Nhân viên phục vụ",
-  CASHIER: "Thu ngân",
-  KITCHEN: "Bếp",
-  BAR: "Quầy bia",
-};
 export default function App() {
+  const [managementEditing, setManagementEditing] = useState(false);
   const [ws, setWs] = useState<Row | null>(null),
     [page, setPage] = useState("tables"),
     [selected, setSelected] = useState(0),
@@ -94,13 +92,7 @@ export default function App() {
       setStale(false);
       setError("");
       if (prev === null)
-        setPage(
-          data.user.role_code === "WAITER"
-            ? "tables"
-            : data.user.role_code === "CASHIER"
-              ? "cashier"
-              : "station",
-        );
+        setPage(roles[data.user.role_code]?.home || "unsupported");
     } catch (e) {
       if (g === generation.current && n === requestSequence.current) {
         setStale(true);
@@ -121,7 +113,7 @@ export default function App() {
     return () => window.removeEventListener("auth-expired", expired);
   }, []);
   useEffect(() => {
-    if (!ws || dialog || busy || refreshing) return;
+    if (!ws || dialog || busy || refreshing || managementEditing) return;
     const refreshVisible = () => {
       if (!document.hidden) void load();
     };
@@ -131,7 +123,7 @@ export default function App() {
       clearInterval(id);
       document.removeEventListener("visibilitychange", refreshVisible);
     };
-  }, [!!ws, dialog, busy, refreshing]);
+  }, [!!ws, dialog, busy, refreshing, managementEditing]);
   useEffect(() => {
     if (!notice) return;
     const id = setTimeout(() => setNotice(""), 6000);
@@ -238,11 +230,17 @@ export default function App() {
           ["station", "Phiếu cần chuẩn bị", ClipboardList],
           ["history", "Lịch sử", History],
         ]
-      : [
-          ["cashier", "Yêu cầu thanh toán", ReceiptText],
-          ["reports", "Báo cáo", BarChart3],
-          ["history", "Lịch sử", History],
-        ];
+      : u.role_code === "MANAGER"
+        ? [
+            ["management", "Quản lý", Settings2],
+            ["reports", "Báo cáo", BarChart3],
+            ["history", "Lịch sử", History],
+          ]
+        : [
+            ["cashier", "Yêu cầu thanh toán", ReceiptText],
+            ["reports", "Báo cáo", BarChart3],
+            ["history", "Lịch sử", History],
+          ];
   const pick = (x: Row) => {
     setSelected(x.id);
     setTab("details");
@@ -250,7 +248,7 @@ export default function App() {
   const sectionHeader = (title: string, desc: string) => (
     <div className="section-head">
       <div>
-        <span className="eyebrow">{roleNames[u.role_code]}</span>
+        <span className="eyebrow">{roleLabel(u.role_code)}</span>
         <h1 tabIndex={-1}>{title}</h1>
         <p>{desc}</p>
       </div>
@@ -275,7 +273,7 @@ export default function App() {
       </div>
       <div className="item-right">
         <Badge status={i.status} />
-        <strong>{money(Number(i.unit_price) * i.qty)}</strong>
+        {!station && <strong>{money(Number(i.unit_price) * i.qty)}</strong>}
         <div className="actions">
           {waiter && session.assigned_to === u.id && i.status === "READY" && (
             <button
@@ -361,19 +359,18 @@ export default function App() {
   );
   return (
     <div className="app">
+      <a className="skip-link" href="#main-content">
+        Đến nội dung chính
+      </a>
       <aside className="sidebar">
-        <div className="brand">
-          <Beer size={26} />
-          <strong>
-            hiên bia<span>PHỤC VỤ BÀN</span>
-          </strong>
-        </div>
+        <Brand />
         <nav>
           {nav.map(([id, label, Icon]: any) => (
             <button
               key={id}
               className={page === id ? "active" : ""}
               aria-current={page === id ? "page" : undefined}
+              disabled={managementEditing || busy}
               onClick={() => {
                 setPage(id);
                 setSelected(0);
@@ -384,6 +381,19 @@ export default function App() {
             </button>
           ))}
         </nav>
+        <details className="role-guide">
+          <summary>{roleLabel(u.role_code)}</summary>
+          <p>{roles[u.role_code]?.task}</p>
+          <small>
+            {station
+              ? "Chỉ xử lý món tại trạm được giao."
+              : u.role_code === "CASHIER"
+                ? "Xác nhận khi đã thực nhận tiền."
+                : u.role_code === "MANAGER"
+                  ? "Không thay thu ngân xác nhận thu tiền."
+                  : "Thu ngân xác nhận tiền; bếp/quầy cập nhật chế biến."}
+          </small>
+        </details>
         {waiter && (
           <div className="shift-card">
             <span className={"dot " + (ws.shift ? "green" : "")} />
@@ -409,12 +419,12 @@ export default function App() {
           <span className="avatar">{u.name.slice(0, 1)}</span>
           <div>
             <strong>{u.name}</strong>
-            <small>{roleNames[u.role_code]}</small>
+            <small>{roleLabel(u.role_code)}</small>
           </div>
           <button
             className="icon"
             aria-label="Đăng xuất"
-            disabled={busy}
+            disabled={busy || managementEditing}
             onClick={async () => {
               await api("/auth/logout", {}).catch(() => {});
               sessionStorage.removeItem("hien-token");
@@ -428,7 +438,7 @@ export default function App() {
       <div className="workspace">
         <header>
           <div>
-            <span>Không gian nhân viên</span>
+            <span className="header-brand">Nhậu Tự Do</span>
             <b> / {nav.find((n: any) => n[0] === page)?.[1]}</b>
           </div>
           <div className="header-right">
@@ -448,14 +458,14 @@ export default function App() {
               className="icon"
               aria-label="Tải lại"
               onClick={() => void load()}
-              disabled={busy || refreshing}
+              disabled={busy || refreshing || managementEditing}
             >
               <RefreshCw size={18} className={refreshing ? "spinning" : ""} />
             </button>
             <button
               className="icon mobile-only"
               aria-label="Đăng xuất"
-              disabled={busy}
+              disabled={busy || managementEditing}
               onClick={async () => {
                 await api("/auth/logout", {}).catch(() => {});
                 sessionStorage.removeItem("hien-token");
@@ -467,6 +477,15 @@ export default function App() {
           </div>
         </header>
         <main id="main-content">
+          {page === "management" && u.role_code === "MANAGER" && (
+            <ManagementPage
+              ws={ws}
+              locked={busy || stale}
+              open={open}
+              userId={u.id}
+              onEditing={setManagementEditing}
+            />
+          )}
           {error && (
             <div role="alert" className="error banner">
               {error}
@@ -565,6 +584,8 @@ export default function App() {
           <button
             key={id}
             className={page === id ? "active" : ""}
+            aria-current={page === id ? "page" : undefined}
+            disabled={managementEditing || busy}
             onClick={() => {
               setPage(id);
               setSelected(0);

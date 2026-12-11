@@ -2,6 +2,7 @@ import { useState } from "react";
 import { money, Row } from "../../services/api";
 import { useCart } from "./cart";
 import { normalizeSearch } from "../../services/workspace";
+import { Beer, UtensilsCrossed } from "lucide-react";
 export function Menu({
   ws,
   s,
@@ -81,7 +82,17 @@ export function Menu({
               disabled={!m.available || locked || busy}
               onClick={() => store.add(key, m)}
             >
-              <span className="menu-mark">
+              <span
+                className={
+                  "menu-mark " +
+                  (m.station === "BAR" ? "drink-mark" : "food-mark")
+                }
+              >
+                {m.station === "BAR" ? (
+                  <Beer size={18} />
+                ) : (
+                  <UtensilsCrossed size={18} />
+                )}
                 {m.station === "BAR" ? "ĐỒ UỐNG" : "MÓN ĂN"}
               </span>
               <strong>{m.name}</strong>
@@ -161,7 +172,7 @@ export function Menu({
             </strong>
           </div>
           <small className="muted">
-            Giá được máy chủ kiểm tra lại khi lưu.
+            Phiếu được lưu nháp để kiểm tra trước khi gửi bếp/quầy.
           </small>
           <button
             className="primary full"

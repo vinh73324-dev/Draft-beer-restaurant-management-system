@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
-import { Beer, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Brand } from "../../components/Brand";
 
 type Props = {
   busy: boolean;
@@ -13,25 +14,29 @@ export function LoginPage({ busy, login, loginError }: Props) {
   return (
     <div className="login-page">
       <section className="login-intro">
-        <div className="brand">
-          <Beer size={28} />
-          <strong>
-            hiên bia<span>PHỤC VỤ BÀN</span>
-          </strong>
-        </div>
+        <Brand />
         <div>
-          <span className="eyebrow">KHÔNG GIAN VẬN HÀNH NHÀ HÀNG</span>
+          <span className="eyebrow">TỪ ĐÓN KHÁCH ĐẾN KHÉP LẠI CA</span>
           <h1>
-            Mỗi bàn khách.
+            Một ca làm,
             <br />
-            Một lượt phục vụ chu đáo.
+            mọi việc rõ ràng.
           </h1>
-          <p>Bàn, món và công việc trong ca được nối lại ở cùng một nơi.</p>
+          <p>
+            Đúng bàn, đúng món, đúng người phụ trách. Cùng nhau phục vụ một cuộc
+            vui trọn vẹn.
+          </p>
         </div>
         <div className="login-flow">
-          <span>Bàn & khách</span>
-          <span>Gọi & giao món</span>
-          <span>Thu ngân & bàn giao</span>
+          <span>
+            <b>01</b> Đón khách & gọi món
+          </span>
+          <span>
+            <b>02</b> Chế biến & phục vụ
+          </span>
+          <span>
+            <b>03</b> Thu tiền & bàn giao
+          </span>
         </div>
       </section>
       <main className="login-form">
